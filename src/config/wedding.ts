@@ -11,47 +11,58 @@ export interface WeddingEvent {
   venue: string;
   address: string;
   mapsUrl: string;
+  // TODO: query pencarian Google Maps untuk tombol "Petunjuk Arah"
+  mapsQuery?: string;
+  // TODO: jam pasti — dipakai untuk status & Google Calendar
+  dateIso?: string;
 }
 
 export const wedding = {
   couple: {
-    groom: 'Mempelai Pria',
-    bride: 'Mempelai Wanita',
-    display: 'Pria & Wanita',
-    hashtag: '#PriaWanita',
+    groom: 'Achmad Faris Zubaidi, A.Ma.PBK., S.Kom.',
+    groomNick: 'Zubed',
+    bride: "'Arifah Zain, S.Pd.",
+    brideNick: 'Zain',
+    display: 'Faris & Zain',
+    hashtag: '#FarisZain',
+    // TODO: isi nama lengkap orang tua kedua mempelai
     parentGroom: 'Putra dari Bapak ... & Ibu ...',
     parentBride: 'Putri dari Bapak ... & Ibu ...',
   },
 
   date: {
-    akad: '2025-07-13T09:00:00+07:00',
-    rsvpDeadline: '2025-07-13T09:00:00+07:00',
+    akad: '2025-12-27T09:00:00+07:00', // TODO: sesuaikan jam pasti akad
+    rsvpDeadline: '2026-01-31T09:00:00+07:00',
   },
 
   events: [
     {
-      id: 'tunangan',
-      title: 'Acara Tunangan',
-      dateLabel: 'Kamis, 13 Juni 2025',
-      timeLabel: 'Pukul 09.00 WIB',
+      id: 'akad',
+      title: 'Akad Nikah',
+      dateLabel: 'Sabtu, 27 Desember 2025',
+      timeLabel: 'Pukul 09.00 WIB', // TODO: jam pasti
       description:
-        'Momen awal perjalanan kami, mempertemukan dua keluarga untuk saling mengenal dan mengikat janji menuju masa depan bersama.',
-      venue: 'Rumah Kediaman Mempelai Wanita',
-      address: 'Jl. Jupiter 11 No.8, Lamongan',
+        'Pemberkatan janji suci di hadapan Allah SWT dan para saksi. Mari saksikan ikatan suci kami.',
+      venue: 'Baitul Muttaqien of Sirrul Albab Foundation',
+      address: 'Nganjuk, Jawa Timur',
       mapsUrl:
-        'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d989.7211723385142!2d112.42495446961121!3d-7.13933096884685!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e77f75ef076a107%3A0x1d55735c674a82f3!2sJl.%20Jupiter%2011%20No.8%2C%20Tambakboyo%2C%20Tambakrigadung%2C%20Kec.%20Tikung%2C%20Kabupaten%20Lamongan%2C%20Jawa%20Timur%2062281!5e0!3m2!1sid!2sid!4v1747661830656!5m2!1sid!2sid',
+        'https://maps.google.com/maps?q=Baitul+Muttaqien+Sirrul+Albab+Foundation+Nganjuk&output=embed',
+      mapsQuery: 'Baitul Muttaqien Sirrul Albab Foundation Nganjuk',
+      dateIso: '2025-12-27T09:00:00+07:00', // TODO: jam pasti akad
     },
     {
-      id: 'akad-resepsi',
-      title: 'Akad & Resepsi Pernikahan',
-      dateLabel: 'Minggu, 13 Juli 2025',
-      timeLabel: 'Pukul 09.00 WIB - Selesai',
+      id: 'kua-walimatul',
+      title: 'Pencatatan KUA & Walimatul Ursy',
+      dateLabel: 'Sabtu, 31 Januari 2026',
+      timeLabel: 'Pukul 11.00 WIB - Selesai', // TODO: jam pasti
       description:
-        'Dengan penuh syukur dan cinta, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu di hari bahagia kami.',
-      venue: 'Rumah Kediaman Mempelai Wanita',
-      address: 'Jl. Jupiter 11 No.8, Lamongan',
+        'Resepsi dan syukuran pernikahan. Dengan penuh sukacita, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu.',
+      venue: 'KUA Citeureup',
+      address: 'Citeureup, Bogor, Jawa Barat',
       mapsUrl:
-        'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d989.7211723385142!2d112.42495446961121!3d-7.13933096884685!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e77f75ef076a107%3A0x1d55735c674a82f3!2sJl.%20Jupiter%2011%20No.8%2C%20Tambakboyo%2C%20Tambakrigadung%2C%20Kec.%20Tikung%2C%20Kabupaten%20Lamongan%2C%20Jawa%20Timur%2062281!5e0!3m2!1sid!2sid!4v1747661830656!5m2!1sid!2sid',
+        'https://maps.google.com/maps?q=KUA+Citeureup+Bogor&output=embed',
+      mapsQuery: 'KUA Citeureup Bogor',
+      dateIso: '2026-01-31T11:00:00+07:00', // TODO: jam pasti walimah
     },
   ] as WeddingEvent[],
 
@@ -59,23 +70,30 @@ export const wedding = {
     title: 'Amplop Digital',
     note: 'Terima kasih atas doa, restu, dan kehadiran Bapak/Ibu/Saudara/i yang menjadi bagian dari kebahagiaan kami.',
     accounts: [
-      { bank: 'BNI', number: '1348542066', holder: 'Pria & Wanita' },
+      { bank: 'BNI', number: '1348542066', holder: 'Faris & Zain' },
     ],
-    trakteerUrl: 'https://trakteer.id/hunty/tip/embed/modal',
-    trakteerEmbed:
-      'https://edge-cdn.trakteer.id/js/trbtn-overlay.min.js?v=14-05-2025',
-    qrisImage: 'assets/img/qris.png', // taruh gambar QRIS di sini (opsional)
+    // TODO: ganti qris.png dengan gambar QRIS resmi dari bank
+    qrisImage: 'assets/img/qris.png',
   },
 
   rsvp: {
+    // TODO: verifikasi nomor WhatsApp aktif tujuan RSVP
     whatsapp: '6281290320438',
     whatsappDisplay: '081 290 320 438',
     email: 'bot.hunting101@gmail.com',
   },
 
+  social: {
+    // TODO: verifikasi handle resmi
+    youtube: 'https://www.youtube.com/@bot.hunting',
+    tiktok: 'https://www.tiktok.com/@bot.hunting',
+    instagram: 'https://www.instagram.com/bot.hunting/',
+  },
+
   story: {
+    verse: '"Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu…" — QS. Ar-Rum: 21',
     intro:
-      'Kami pertama kali saling kenal lewat obrolan santai di WhatsApp. Waktu itu, aku cuma mau basa-basi, tapi pasangan hidupku ternyata orangnya hangat dan sopan banget. Makin ngobrol, makin nyaman. Awalnya teman biasa, tapi entah kenapa hati ini makin tertarik.',
+      'Kami pertama kali saling kenal lewat obrolan santai di WhatsApp. Waktu itu, aku (Faris) cuma mau basa-basi, tapi Zain ternyata orangnya hangat dan sopan banget. Makin ngobrol, makin nyaman. Awalnya teman biasa, tapi entah kenapa hati ini makin tertarik.',
     points: [
       'Obrolan singkat yang jadi awal cerita panjang.',
       'Perasaan tumbuh perlahan tapi pasti.',
@@ -84,53 +102,52 @@ export const wedding = {
     chapters: [
       {
         title: 'Momen Spesial Pertama',
-        text: 'Pertama kali ketemu langsung, aku deg-degan sih. Tapi dia tetap jadi dirinya yang tenang dan sopan. Dari situ aku makin yakin, dia orang yang aku cari.',
-        image: 'assets/img/featured-members-1.jpg',
+        text: 'Pertama kali ketemu langsung, aku deg-degan sih. Tapi Zain tetap jadi dirinya yang tenang dan sopan. Dari situ aku makin yakin, dia orang yang aku cari.',
+        image: 'assets/img/featured-members-1.svg',
       },
       {
         title: 'Perjalanan Kami',
         text: 'Bukan selalu mulus. Ada saatnya kita saling diem, ada saatnya ketawa bareng. Tapi dari semua itu, kita belajar arti sabar dan komunikasi.',
-        image: 'assets/img/featured-members-2.jpg',
+        image: 'assets/img/featured-members-2.svg',
       },
       {
         title: 'Menuju Hari Bahagia',
         text: 'Setelah saling mengenal, ngobrol dari hati ke hati, dan tentu aja minta restu keluarga — akhirnya kami mantap. Semoga acara nanti jadi awal dari hidup baru yang penuh cinta dan keberkahan.',
-        image: 'assets/img/featured-members-3.jpg',
+        image: 'assets/img/featured-members-3.svg',
       },
     ],
     family: [
       {
         name: 'Ibu Mempelai Pria',
         role: 'Ibu',
-        image: 'assets/img/member-1.jpg',
-        desc: 'Sosok hangat yang selalu mendoakan dan menjadi tempat pulang terbaik dalam hidup mempelai pria.',
+        image: 'assets/img/member-1.svg',
+        desc: 'Sosok hangat yang selalu mendoakan dan menjadi tempat pulang terbaik dalam hidup Faris.',
       },
       {
         name: 'Ibu Mempelai Wanita',
         role: 'Ibu',
-        image: 'assets/img/member-2.jpg',
-        desc: 'Sosok lembut yang selalu menyebarkan kasih dan cinta dalam kehidupan mempelai wanita.',
+        image: 'assets/img/member-2.svg',
+        desc: 'Sosok lembut yang selalu menyebarkan kasih dan cinta dalam kehidupan Zain.',
       },
       {
         name: 'Kak Anik',
         role: 'Juru Kunci & Intel',
-        image: 'assets/img/member-3.jpg',
+        image: 'assets/img/member-3.svg',
         desc: 'Penjaga rahasia, pengamat diam-diam, sekaligus sahabat tempat berbagi cerita di balik layar.',
       },
     ],
   },
 
   gallery: [
-    'assets/img/gallery/gallery-1.jpg',
-    'assets/img/gallery/gallery-2.jpg',
-    'assets/img/gallery/gallery-3.jpg',
-    'assets/img/gallery/gallery-4.jpg',
-    'assets/img/gallery/gallery-5.jpg',
-    'assets/img/gallery/gallery-6.jpg',
-    'assets/img/gallery/gallery-7.jpg',
-    'assets/img/gallery/gallery-8.jpg',
+    'assets/img/gallery/gallery-1.svg',
+    'assets/img/gallery/gallery-2.svg',
+    'assets/img/gallery/gallery-3.svg',
+    'assets/img/gallery/gallery-4.svg',
+    'assets/img/gallery/gallery-5.svg',
+    'assets/img/gallery/gallery-6.svg',
+    'assets/img/gallery/gallery-7.svg',
+    'assets/img/gallery/gallery-8.svg',
   ],
 
-  // Avatar pemain (pengantin pria)
-  playerAvatar: 'assets/img/avatar-player.png', // opsional; fallback = sprite prosedural
+  // Avatar pemain = sprite prosedural (kemeja batik + peci) di sprites.ts
 } as const;

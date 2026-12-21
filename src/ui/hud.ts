@@ -19,16 +19,16 @@ export class Hud {
   constructor() {
     this.namesEl.textContent = wedding.couple.display;
     this.coverNames.textContent = wedding.couple.display;
-    this.coverDate.textContent = '13 Juli 2025';
+    this.coverDate.textContent = '27 Desember 2025';
     this.progressEl.textContent = 'Jelajahi desa & temukan semua tempat!';
   }
 
   updateProgress(visited: number, total: number, done: boolean) {
     if (done) {
-      this.progressEl.textContent = 'Semua tempat sudah dikunjungi. Terima kasih! 🎉';
+      this.progressEl.textContent = 'Semua tempat sudah dikunjungi. Terima kasih!';
       this.progressEl.classList.add('done');
     } else {
-      this.progressEl.textContent = `Tempat dikunjungi: ${visited}/${total}`;
+      this.progressEl.textContent = `${visited}/${total} tempat sudah dikunjungi`;
     }
   }
 
@@ -42,7 +42,8 @@ export class Hud {
   }
 
   setMuted(muted: boolean) {
-    this.muteBtn.textContent = muted ? '🔇' : '🔊';
+    document.getElementById('icon-sound-on')!.classList.toggle('hidden', muted);
+    document.getElementById('icon-sound-off')!.classList.toggle('hidden', !muted);
   }
 
   showHint(label: string | null) {

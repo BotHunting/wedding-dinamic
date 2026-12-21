@@ -1,0 +1,5 @@
+# Arahkan semua request ke hasil build Vite (dist/).
+# Jalankan `npm run build` dulu agar folder dist/ ada.
+RewriteEngine On
+RewriteCond %{REQUEST_URI} !/dist/
+RewriteRule ^(.*)$ dist/$1 [L]

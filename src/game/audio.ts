@@ -9,6 +9,10 @@ export class GameAudio {
   private step = 0;
   muted = false;
 
+  private bgmAudio: HTMLAudioElement | null = null;
+  private sfxFiles = new Map<string, string>();
+  private manifestLoaded = false;
+
   init() {
     if (this.ctx) return;
     try {
@@ -20,6 +24,40 @@ export class GameAudio {
     } catch {
       /* audio tidak didukung */
     }
+    void this.loadManifest();
+  }
+
+  // Override opsional via public/assets/audio/manifest.json.
+  // File yang tidak ada di manifest tidak pernah di-request (tanpa 404).
+  private async loadManifest() {
+    if (this.manifestLoaded) return;
+    this.manifestLoaded = true;
+    try {
+      const res = await fetch('assets/audio/manifest.json');
+      if (!res.ok) return;
+      const m = (await res.json()) as { bgm?: string | null; sfx?: Record<string, string | null> };
+      if (m.bgm) {
+        const a = new Audio(`assets/audio/${m.bgm}`);
+        a.loop = true;
+        a.volume = 0.6;
+        this.bgmAudio = a;
+        a.play().catch(() => {});
+      }
+      for (const [k, v] of Object.entries(m.sfx ?? {})) {
+        if (v) this.sfxFiles.set(k, `assets/audio/${v}`);
+      }
+    } catch {
+      /* fallback prosedural */
+    }
+  }
+
+  // Fade-in BGM 0 -> 0.5 (dipanggil saat cover dibuka)
+  fadeIn() {
+    if (!this.ctx || !this.master) return;
+    const t = this.ctx.currentTime;
+    this.master.gain.cancelScheduledValues(t);
+    this.master.gain.setValueAtTime(0.0001, t);
+    this.master.gain.exponentialRampToValueAtTime(this.muted ? 0.0001 : 0.5, t + 1.6);
   }
 
   setMuted(m: boolean) {
@@ -27,6 +65,7 @@ export class GameAudio {
     if (this.master && this.ctx) {
       this.master.gain.setTargetAtTime(m ? 0 : 0.5, this.ctx.currentTime, 0.05);
     }
+    if (this.bgmAudio) this.bgmAudio.muted = m;
   }
 
   // Melodi dangdut-pop sederhana, loop 8 baris
@@ -42,6 +81,11 @@ export class GameAudio {
     if (!this.ctx || !this.master) return;
     const beat = 0.42;
     const scheduleBar = () => {
+      if (this.bgmAudio) {
+        // BGM file menggantikan chiptune prosedural
+        this.bgmTimer = window.setTimeout(scheduleBar, beat * 1000);
+        return;
+      }
       if (!this.ctx || !this.master || this.muted) {
         this.bgmTimer = window.setTimeout(scheduleBar, beat * 1000);
         return;
@@ -94,6 +138,13 @@ export class GameAudio {
   }
 
   sfx(name: 'open' | 'close' | 'step' | 'success' | 'discover') {
+    const file = this.sfxFiles.get(name);
+    if (file) {
+      const a = new Audio(file);
+      a.volume = this.muted ? 0 : 0.8;
+      a.play().catch(() => {});
+      return;
+    }
     if (!this.ctx || this.muted) return;
     const t = this.ctx.currentTime;
     switch (name) {

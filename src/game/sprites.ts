@@ -59,6 +59,15 @@ function drawCharacter(p: Palette, dir: Dir, frame: number): HTMLCanvasElement {
     px(ctx, 6, 10, 1, 1, p.accent); // kancing
     px(ctx, 9, 10, 1, 1, p.accent);
   }
+  // motif batik cokelat pada kemeja pengantin pria
+  if (p.shirt === '#8a5a3b') {
+    px(ctx, 5, 12, 1, 1, '#6d4527');
+    px(ctx, 10, 12, 1, 1, '#6d4527');
+    px(ctx, 5, 15, 1, 1, '#a9714b');
+    px(ctx, 10, 15, 1, 1, '#a9714b');
+    px(ctx, 7, 13, 2, 1, '#6d4527');
+    px(ctx, 7, 16, 2, 1, '#a9714b');
+  }
 
   // tangan
   if (dir === 'side') {
@@ -106,7 +115,10 @@ function drawCharacter(p: Palette, dir: Dir, frame: number): HTMLCanvasElement {
 }
 
 const PALETTES: Record<string, Palette> = {
-  player: { skin: '#f0c8a0', hair: '#222', shirt: '#2b3a67', pants: '#1f2937', accent: '#1a1a1a' }, // jas + songkok
+  player: { skin: '#f0c8a0', hair: '#222', shirt: '#8a5a3b', pants: '#3a2a20', accent: '#1a1a1a' }, // kemeja batik cokelat + peci hitam
+  playerF: { skin: '#f5d0b0', hair: '#4a2c1a', shirt: '#e8b4d8', pants: '#f3e8ff', accent: '#a0527a' }, // gaun pink + bunga rambut
+  groom: { skin: '#f0c8a0', hair: '#222', shirt: '#8a5a3b', pants: '#3a2a20', accent: '#1a1a1a' }, // beskap/batik cokelat + peci
+  kebaya: { skin: '#f0c8a0', hair: '#3a2a1a', shirt: '#a9714b', pants: '#8a5a3b', accent: '#d9bc7e' }, // kebaya cokelat batik + sanggul
   bride: { skin: '#f5d0b0', hair: '#4a2c1a', shirt: '#ffffff', pants: '#f3e8ff', accent: '#e8b4d8' }, // gaun putih
   guest1: { skin: '#c98d5e', hair: '#111', shirt: '#7c3aed', pants: '#334155', accent: '#7c3aed' },
   guest2: { skin: '#e8b88a', hair: '#5b3a1e', shirt: '#059669', pants: '#1e293b', accent: '#059669' },
@@ -116,17 +128,20 @@ const PALETTES: Record<string, Palette> = {
 // ---------- HEWAN ----------
 
 function drawGoat(): HTMLCanvasElement {
+  // kambing belang cokelat-putih
   const [c, ctx] = makeCanvas(20, 14);
-  px(ctx, 4, 6, 10, 5, '#e8e0d0'); // badan
-  px(ctx, 12, 3, 5, 5, '#e8e0d0'); // kepala
+  px(ctx, 4, 6, 10, 5, '#f2ede2'); // badan putih
+  px(ctx, 6, 6, 3, 5, '#8a5a3b'); // belang cokelat
+  px(ctx, 12, 3, 5, 5, '#f2ede2'); // kepala putih
+  px(ctx, 14, 3, 2, 5, '#8a5a3b'); // belang kepala
   px(ctx, 16, 2, 1, 3, '#8a7a5a'); // tanduk
   px(ctx, 18, 2, 1, 3, '#8a7a5a');
   px(ctx, 16, 5, 1, 1, '#222'); // mata
   px(ctx, 5, 4, 6, 2, '#d8cfbc'); // punggung
   px(ctx, 2, 8, 2, 4, '#c8bfae'); // kaki blkg
-  px(ctx, 8, 8, 2, 4, '#e8e0d0');
-  px(ctx, 14, 8, 2, 4, '#c8bfae');
-  px(ctx, 17, 8, 2, 4, '#e8e0d0');
+  px(ctx, 8, 8, 2, 4, '#f2ede2');
+  px(ctx, 14, 8, 2, 4, '#8a5a3b');
+  px(ctx, 17, 8, 2, 4, '#f2ede2');
   return c;
 }
 
@@ -142,6 +157,18 @@ function drawCat(): HTMLCanvasElement {
   px(ctx, 3, 10, 2, 2, '#d97706'); // kaki
   px(ctx, 10, 10, 2, 2, '#d97706');
   px(ctx, 1, 3, 3, 2, '#f59e0b'); // ekor
+  return c;
+}
+
+function drawDuck(): HTMLCanvasElement {
+  const [c, ctx] = makeCanvas(16, 12);
+  px(ctx, 4, 6, 8, 4, '#f8fafc'); // badan
+  px(ctx, 11, 3, 4, 4, '#f8fafc'); // kepala
+  px(ctx, 14, 4, 3, 1, '#f97316'); // paruh
+  px(ctx, 12, 2, 2, 2, '#3f3f46'); // topi kecil
+  px(ctx, 12, 4, 1, 1, '#222'); // mata
+  px(ctx, 3, 10, 2, 2, '#f97316'); // kaki
+  px(ctx, 8, 10, 2, 2, '#f97316');
   return c;
 }
 
@@ -202,46 +229,145 @@ export function makeBushSprite(): HTMLCanvasElement {
 }
 
 // ============================================================
+//  Override opsional via public/assets/sprites/manifest.json
+// ============================================================
+
+interface CharEntry {
+  src: string;
+  frameW: number;
+  frameH: number;
+  columns: string[]; // index kolom per arah, mis. ["down","up","side"]
+  rows: string[]; // index baris per frame, mis. ["walk0","walk1"]
+  scale: number;
+}
+interface ImgEntry {
+  src: string;
+  scale: number;
+}
+interface SpriteManifest {
+  characters?: Record<string, CharEntry>;
+  animals?: Record<string, ImgEntry>;
+  deco?: Record<string, ImgEntry>;
+}
+
+// ============================================================
 //  Kelas Sprites — cache semua
 // ============================================================
 
 export class Sprites {
   private cache = new Map<string, HTMLCanvasElement>();
+  private manifest: SpriteManifest | null = null;
+  private images = new Map<string, HTMLImageElement>();
+
+  // Panggil sekali saat boot. Gagal fetch/gambar -> fallback prosedural.
+  async init() {
+    try {
+      const res = await fetch('assets/sprites/manifest.json');
+      if (!res.ok) return;
+      this.manifest = (await res.json()) as SpriteManifest;
+      const entries: { key: string; src: string }[] = [];
+      const push = (prefix: string, rec?: Record<string, { src: string }>) => {
+        if (!rec) return;
+        for (const [k, v] of Object.entries(rec)) entries.push({ key: `${prefix}:${k}`, src: v.src });
+      };
+      push('char', this.manifest.characters);
+      push('animal', this.manifest.animals);
+      push('deco', this.manifest.deco);
+      await Promise.all(
+        entries.map(
+          ({ key, src }) =>
+            new Promise<void>((resolve) => {
+              const img = new Image();
+              img.onload = () => {
+                this.images.set(key, img);
+                resolve();
+              };
+              img.onerror = () => resolve(); // fallback prosedural, tanpa error
+              img.src = `assets/sprites/${src}`;
+            }),
+        ),
+      );
+    } catch {
+      this.manifest = null;
+    }
+  }
+
+  private charOverride(name: string, dir: Dir, frame: number): HTMLCanvasElement | null {
+    const key = `char:${name}`;
+    const img = this.images.get(key);
+    const entry = this.manifest?.characters?.[name];
+    if (!img || !entry) return null;
+    const col = entry.columns.indexOf(dir);
+    const row = Math.min(frame, entry.rows.length - 1);
+    if (col < 0) return null;
+    const [c, ctx] = makeCanvas(entry.frameW * entry.scale, entry.frameH * entry.scale);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(
+      img,
+      col * entry.frameW,
+      row * entry.frameH,
+      entry.frameW,
+      entry.frameH,
+      0,
+      0,
+      entry.frameW * entry.scale,
+      entry.frameH * entry.scale,
+    );
+    return c;
+  }
+
+  private imgOverride(key: string, scale = 3): HTMLCanvasElement | null {
+    const img = this.images.get(key);
+    if (!img) return null;
+    const entry =
+      this.manifest?.animals?.[key.slice(7)] ?? this.manifest?.deco?.[key.slice(5)];
+    const s = entry?.scale ?? scale;
+    const [c, ctx] = makeCanvas(img.naturalWidth * s, img.naturalHeight * s);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    return c;
+  }
 
   character(name: keyof typeof PALETTES, dir: Dir, frame: number): HTMLCanvasElement {
     const key = `char:${name}:${dir}:${frame}`;
     let s = this.cache.get(key);
-    if (!s) {
-      s = drawCharacter(PALETTES[name], dir, frame);
-      this.cache.set(key, s);
-    }
+    if (s) return s;
+    s = this.charOverride(name, dir, frame) ?? drawCharacter(PALETTES[name], dir, frame);
+    this.cache.set(key, s);
     return s;
   }
 
-  animal(name: 'goat' | 'cat' | 'chicken'): HTMLCanvasElement {
+  animal(name: 'goat' | 'cat' | 'chicken' | 'duck'): HTMLCanvasElement {
     const key = `animal:${name}`;
     let s = this.cache.get(key);
-    if (!s) {
-      s = name === 'goat' ? drawGoat() : name === 'cat' ? drawCat() : drawChicken();
-      this.cache.set(key, s);
-    }
+    if (s) return s;
+    s =
+      this.imgOverride(key) ??
+      (name === 'goat'
+        ? drawGoat()
+        : name === 'cat'
+          ? drawCat()
+          : name === 'duck'
+            ? drawDuck()
+            : drawChicken());
+    this.cache.set(key, s);
     return s;
   }
 
   deco(name: 'tree' | 'flower' | 'lamp' | 'bush'): HTMLCanvasElement {
     const key = `deco:${name}`;
     let s = this.cache.get(key);
-    if (!s) {
-      s =
-        name === 'tree'
-          ? makeTreeSprite()
-          : name === 'flower'
-            ? makeFlowerSprite()
-            : name === 'lamp'
-              ? makeLampSprite()
-              : makeBushSprite();
-      this.cache.set(key, s);
-    }
+    if (s) return s;
+    s =
+      this.imgOverride(key) ??
+      (name === 'tree'
+        ? makeTreeSprite()
+        : name === 'flower'
+          ? makeFlowerSprite()
+          : name === 'lamp'
+            ? makeLampSprite()
+            : makeBushSprite());
+    this.cache.set(key, s);
     return s;
   }
 }

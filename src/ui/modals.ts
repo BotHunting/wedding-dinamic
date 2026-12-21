@@ -18,6 +18,15 @@ interface Wish {
 
 const WISHES_KEY = 'wedding-wishes';
 
+// Nama tamu dari ?to=Nama+Tamu (disanitasi via textContent di cover)
+let guestName = '';
+export function setGuestName(n: string) {
+  guestName = n;
+}
+export function getGuestName() {
+  return guestName;
+}
+
 export function getWishes(): Wish[] {
   try {
     return JSON.parse(localStorage.getItem(WISHES_KEY) ?? '[]');
@@ -84,10 +93,10 @@ export class Modals {
 
   private render(kind: ModalKind) {
     let html = '';
-    if (kind === 'invitation') html = this.shell('💍 Undangan', this.invitationHtml());
-    else if (kind === 'profile') html = this.shell('💑 Profil & Cerita', this.profileHtml());
-    else if (kind === 'gift') html = this.shell('🎁 Amplop Digital', this.giftHtml());
-    else html = this.shell('💌 RSVP & Ucapan', this.rsvpHtml(), 'modal-wide');
+    if (kind === 'invitation') html = this.shell('Undangan & Acara', this.invitationHtml());
+    else if (kind === 'profile') html = this.shell('Profil & Cerita', this.profileHtml());
+    else if (kind === 'gift') html = this.shell('Amplop Digital', this.giftHtml());
+    else html = this.shell('RSVP & Ucapan', this.rsvpHtml(), 'modal-wide');
 
     this.root.innerHTML = html;
     this.root.querySelectorAll('[data-close]').forEach((el) => {
@@ -106,15 +115,14 @@ export class Modals {
         (ev) => `
       <div class="event-card">
         <h3>${ev.title}</h3>
-        <p class="event-date">📅 ${ev.dateLabel}<br>🕘 ${ev.timeLabel}</p>
+        <p class="event-date">${ev.dateLabel}<br>${ev.timeLabel}</p>
         <p class="event-desc">${ev.description}</p>
-        <p class="event-venue">📍 ${ev.venue}<br><small>${ev.address}</small></p>
+        <p class="event-venue">${ev.venue}<br><small>${ev.address}</small></p>
         <div class="event-actions">
-          <a class="btn btn-ghost" href="${ev.mapsUrl.replace('embed?', 'search?') === ev.mapsUrl ? '#map-' + ev.id : '#'}" onclick="document.getElementById('map-${ev.id}').scrollIntoView({behavior:'smooth'});return false;">🗺️ Lihat Peta</a>
-          <button class="btn btn-primary" data-ics="${ev.id}">📅 + Kalender</button>
-        </div>
-        <div class="map-wrap" id="map-${ev.id}">
-          <iframe src="${ev.mapsUrl}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          <button class="btn btn-ghost" data-show-map="${ev.mapsUrl}">Lihat Peta</button>
+          <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.mapsQuery ?? `${ev.venue} ${ev.address}`)}" target="_blank" rel="noopener">Petunjuk Arah</a>
+          <button class="btn btn-primary" data-gcal="${ev.id}">+ Google Calendar</button>
+          <button class="btn btn-ghost" data-ics="${ev.id}">.ics</button>
         </div>
       </div>`,
       )
@@ -127,11 +135,15 @@ export class Modals {
         <div class="cd-item"><span id="cd-m">--</span><label>Menit</label></div>
         <div class="cd-item"><span id="cd-s">--</span><label>Detik</label></div>
       </div>
+      <p class="event-status" id="event-status"></p>
       <p class="modal-intro">Assalamu'alaikum Wr. Wb.<br>Kami mengundang Bapak/Ibu/Saudara/i untuk hadir di hari bahagia kami.</p>
       ${events}
+      <div class="map-wrap" id="map-main">
+        <p class="map-hint" id="map-hint">Peta lokasi akan dimuat saat Anda menekan “Lihat Peta”.</p>
+      </div>
       <div class="dresscode">
-        <h4>👔 Dresscode</h4>
-        <p>Busana formal / batik nuansa <b>dusty pink &amp; earth tone</b> — nuansa taman desa yang hangat 🌸</p>
+        <h4>Dresscode</h4>
+        <p>Busana formal / batik nuansa <b>dusty pink &amp; earth tone</b> — nuansa taman desa yang hangat.</p>
       </div>`;
   }
 
@@ -141,14 +153,15 @@ export class Modals {
     const story = wedding.story;
     return `
       <div class="couple-hero">
-        <div class="couple-photo bride">👰</div>
+        <div class="couple-photo bride"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg></div>
         <div class="couple-amp">&amp;</div>
-        <div class="couple-photo groom">🤵</div>
+        <div class="couple-photo groom"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg></div>
       </div>
       <h3 class="couple-name">${c.display}</h3>
       <p class="couple-parents">${c.groom} — ${c.parentGroom}<br>${c.bride} — ${c.parentBride}</p>
 
-      <h4 class="section-title">📖 Kisah Kami</h4>
+      <h4 class="section-title">Kisah Kami</h4>
+      <p class="story-verse">${story.verse}</p>
       <p class="story-intro">${story.intro}</p>
       <ul class="story-points">
         ${story.points.map((p) => `<li>✓ ${p}</li>`).join('')}
@@ -166,7 +179,7 @@ export class Modals {
         )
         .join('')}
 
-      <h4 class="section-title">👨‍👩‍👧 Keluarga & Sahabat</h4>
+      <h4 class="section-title">Keluarga &amp; Sahabat</h4>
       <div class="family-grid">
         ${story.family
           .map(
@@ -181,10 +194,18 @@ export class Modals {
           .join('')}
       </div>
 
-      <h4 class="section-title">📸 Galeri Kenangan</h4>
-      <div class="gallery-grid">
-        ${wedding.gallery.map((g) => `<img src="${g}" alt="Kenangan" loading="lazy" />`).join('')}
-      </div>`;
+      <h4 class="section-title">Galeri Kenangan</h4>
+      <div class="gallery-grid" id="gallery-grid">
+        ${wedding.gallery.map((g) => `<img src="${g}" alt="Kenangan" loading="lazy" data-zoom="${g}" />`).join('')}
+      </div>
+
+      <h4 class="section-title">Ikuti Kami</h4>
+      <div class="social-row">
+        <a class="btn btn-ghost" href="${wedding.social.youtube}" target="_blank" rel="noopener">YouTube</a>
+        <a class="btn btn-ghost" href="${wedding.social.tiktok}" target="_blank" rel="noopener">TikTok</a>
+        <a class="btn btn-ghost" href="${wedding.social.instagram}" target="_blank" rel="noopener">Instagram</a>
+      </div>
+      <p class="social-handle">@bot.hunting</p>`;
   }
 
   // ---------- GIFT ----------
@@ -197,23 +218,29 @@ export class Modals {
         <div class="account-bank">${a.bank}</div>
         <div class="account-number" id="acc-${a.bank}">${a.number}</div>
         <div class="account-holder">a.n. ${a.holder}</div>
-        <button class="btn btn-primary" data-copy="${a.number}">📋 Salin Nomor</button>
+        <button class="btn btn-primary" data-copy="${a.number}">Salin Nomor</button>
       </div>`,
       )
       .join('');
 
-    const qris =
-      g.qrisImage && g.qrisImage !== 'assets/img/qris.png'
-        ? `<div class="qris-wrap"><img src="${g.qrisImage}" alt="QRIS" loading="lazy" /><p>Scan untuk bayar via QRIS</p></div>`
-        : `<div class="qris-wrap qris-empty"><p>📷 Taruh gambar QRIS di <code>assets/img/qris.png</code><br>lalu aktifkan di <code>wedding.ts</code></p></div>`;
+    const qris = `
+      <div class="qris-wrap">
+        <img id="qris-img" src="${g.qrisImage}" alt="QRIS" loading="lazy"
+             onerror="this.closest('.qris-wrap').querySelector('.qris-empty').classList.remove('hidden');this.remove()" />
+        <div class="qris-empty hidden">
+          <p>📷 Gambar QRIS belum tersedia.<br>Taruh file di <code>public/assets/img/qris.png</code></p>
+        </div>
+        <p class="qris-caption">Scan untuk bayar via QRIS</p>
+        <div class="qris-actions">
+          <button class="btn btn-ghost" id="qris-zoom">Perbesar QRIS</button>
+          <a class="btn btn-ghost" id="qris-dl" href="${g.qrisImage}" download="qris.png">Unduh QRIS</a>
+        </div>
+      </div>`;
 
     return `
       <p class="modal-intro">Doa restu Anda adalah hadiah terindah. Namun jika ingin berbagi kebahagiaan, kami sediakan amplop digital:</p>
       <div class="accounts-grid">${accounts}</div>
       ${qris}
-      <div class="trakteer-wrap">
-        <a class="btn btn-ghost" href="${g.trakteerUrl}" target="_blank" rel="noopener">☕ Trakteer (kopi virtual)</a>
-      </div>
       <p class="gift-note">${g.note}</p>`;
   }
 
@@ -222,36 +249,49 @@ export class Modals {
     return `
       <div class="rsvp-form-wrap">
         <form id="rsvp-form" class="rsvp-form">
-          <input type="text" name="name" placeholder="Namamu" required maxlength="40" />
-          <select name="attendance" required>
-            <option value="Hadir" selected>✓ Hadir</option>
-            <option value="Tidak Hadir">✗ Tidak Hadir</option>
-          </select>
-          <input type="number" name="guests" placeholder="Jumlah tamu" min="0" max="10" value="1" />
+          <input type="text" name="name" placeholder="Namamu" required maxlength="40" value="${escapeHtml(guestName)}" />
+          <input type="hidden" name="attendance" id="attendance-val" value="Hadir" />
+          <input type="hidden" name="guests" id="guests-val" value="1" />
+          <div class="attend-pills" role="radiogroup" aria-label="Kehadiran">
+            <button type="button" class="pill-btn active" data-attend="Hadir">Hadir</button>
+            <button type="button" class="pill-btn" data-attend="Berhalangan">Berhalangan Hadir</button>
+          </div>
+          <div class="guest-stepper" id="guest-stepper">
+            <label for="guest-count">Jumlah Tamu</label>
+            <div class="stepper">
+              <button type="button" id="step-minus" aria-label="Kurangi">−</button>
+              <span id="guest-count">1</span>
+              <button type="button" id="step-plus" aria-label="Tambah">+</button>
+            </div>
+          </div>
           <textarea name="message" placeholder="Ucapan / doa untuk kami…" rows="3" maxlength="300"></textarea>
-          <button type="submit" class="btn btn-primary btn-block">💌 Kirim RSVP & Ucapan</button>
+          <button type="submit" class="btn btn-primary btn-block">Kirim via WhatsApp</button>
+          <button type="button" class="btn btn-ghost btn-block" id="btn-share-link">Buat Link Undangan</button>
           <p class="rsvp-hint">RSVP juga dikirim via WhatsApp ke mempelai.</p>
         </form>
       </div>
-      <h4 class="section-title">💬 Ucapan dari Tamu (${getWishes().length})</h4>
+      <h4 class="section-title">Ucapan dari Tamu (${getWishes().length})</h4>
       <div class="wishes-feed" id="wishes-feed">${this.wishesFeedHtml()}</div>`;
   }
 
   private wishesFeedHtml(): string {
     const wishes = getWishes();
     if (wishes.length === 0) {
-      return '<p class="wishes-empty">Belum ada ucapan. Jadilah yang pertama! 💌</p>';
+      return '<p class="wishes-empty">Belum ada ucapan. Jadilah yang pertama!</p>';
     }
     return wishes
       .map(
         (w) => `
       <div class="wish-card">
-        <div class="wish-head">
-          <b>${escapeHtml(w.name)}</b>
-          <span class="wish-status ${w.attendance === 'Hadir' ? 'hadir' : 'absen'}">${w.attendance === 'Hadir' ? `Hadir${w.guests > 1 ? ` (+${w.guests - 1})` : ''}` : 'Tidak Hadir'}</span>
+        <div class="wish-avatar">${escapeHtml(w.name.trim().charAt(0).toUpperCase() || '?')}</div>
+        <div class="wish-body">
+          <div class="wish-head">
+            <b>${escapeHtml(w.name)}</b>
+            <span class="wish-status ${w.attendance === 'Hadir' ? 'hadir' : 'absen'}">${w.attendance === 'Hadir' ? `Hadir${w.guests > 1 ? ` (+${w.guests - 1})` : ''}` : 'Berhalangan'}</span>
+          </div>
+          ${w.message ? `<p>${escapeHtml(w.message)}</p>` : ''}
+          <small>${new Date(w.ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</small>
         </div>
-        ${w.message ? `<p>${escapeHtml(w.message)}</p>` : ''}
-        <small>${new Date(w.ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</small>
       </div>`,
       )
       .join('');
@@ -261,12 +301,43 @@ export class Modals {
   private bind(kind: ModalKind) {
     if (kind === 'invitation') {
       this.startCountdown();
+      this.updateEventStatus();
+      // Satu iframe Maps utama — lazy-load hanya saat tombol "Lihat Peta" ditekan
+      const mapWrap = this.root.querySelector<HTMLElement>('#map-main');
+      this.root.querySelectorAll<HTMLElement>('[data-show-map]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const url = btn.dataset.showMap!;
+          if (mapWrap && !mapWrap.querySelector('iframe')) {
+            const iframe = document.createElement('iframe');
+            iframe.src = url;
+            iframe.loading = 'lazy';
+            iframe.referrerPolicy = 'no-referrer-when-downgrade';
+            iframe.allowFullscreen = true;
+            mapWrap.innerHTML = '';
+            mapWrap.appendChild(iframe);
+            mapWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else if (mapWrap?.querySelector('iframe')) {
+            const iframe = mapWrap.querySelector('iframe')!;
+            iframe.src = url;
+            mapWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          this.root.querySelector('#map-hint')?.remove();
+        });
+      });
+      this.root.querySelectorAll('[data-gcal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = (btn as HTMLElement).dataset.gcal!;
+          window.open(this.googleCalUrl(id), '_blank', 'noopener');
+        });
+      });
       this.root.querySelectorAll('[data-ics]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const id = (btn as HTMLElement).dataset.ics!;
           this.downloadIcs(id);
         });
       });
+    } else if (kind === 'profile') {
+      this.bindGalleryLightbox();
     } else if (kind === 'gift') {
       this.root.querySelectorAll('[data-copy]').forEach((btn) => {
         btn.addEventListener('click', async () => {
@@ -282,18 +353,75 @@ export class Modals {
             document.execCommand('copy');
             ta.remove();
           }
-          showToast('Nomor rekening tersalin! 📋');
+          showToast('Tersalin!');
         });
       });
+      // QRIS: perbesar via window.open, unduh via link download (sudah di HTML)
+      const zoomBtn = this.root.querySelector<HTMLButtonElement>('#qris-zoom');
+      if (zoomBtn) {
+        zoomBtn.addEventListener('click', () => {
+          window.open(wedding.gift.qrisImage, '_blank', 'noopener');
+        });
+      }
     } else if (kind === 'rsvp') {
+      // pill kehadiran Hadir / Berhalangan
+      const attendVal = this.root.querySelector<HTMLInputElement>('#attendance-val')!;
+      const guestsVal = this.root.querySelector<HTMLInputElement>('#guests-val')!;
+      const stepper = this.root.querySelector<HTMLElement>('#guest-stepper')!;
+      const countEl = this.root.querySelector<HTMLElement>('#guest-count')!;
+      let guests = 1;
+      const syncGuests = () => {
+        guestsVal.value = String(guests);
+        countEl.textContent = String(guests);
+      };
+      this.root.querySelectorAll<HTMLElement>('.pill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this.root.querySelectorAll('.pill-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const hadir = btn.dataset.attend === 'Hadir';
+          attendVal.value = hadir ? 'Hadir' : 'Berhalangan';
+          stepper.classList.toggle('hidden', !hadir);
+          if (!hadir) guests = 0;
+          syncGuests();
+        });
+      });
+      this.root.querySelector('#step-minus')!.addEventListener('click', () => {
+        guests = Math.max(1, guests - 1);
+        syncGuests();
+      });
+      this.root.querySelector('#step-plus')!.addEventListener('click', () => {
+        guests = Math.min(10, guests + 1);
+        syncGuests();
+      });
+
+      // Buat Link Undangan (?to=Nama+Tamu)
+      this.root.querySelector('#btn-share-link')!.addEventListener('click', async () => {
+        const nameInput = this.root.querySelector<HTMLInputElement>('#rsvp-form input[name="name"]')!;
+        const to = encodeURIComponent((nameInput.value.trim() || 'Tamu').replace(/\s+/g, '+'));
+        const url = `${location.origin}${location.pathname}?to=${to}`;
+        try {
+          await navigator.clipboard.writeText(url);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        showToast('Link undangan tersalin!');
+      });
+
       const form = this.root.querySelector<HTMLFormElement>('#rsvp-form')!;
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(form);
+        const name = String(fd.get('name') ?? '').trim();
+        if (name) setGuestName(name);
         const wish: Wish = {
-          name: String(fd.get('name') ?? '').trim(),
-          attendance: String(fd.get('attendance') ?? 'Hadir'),
-          guests: Number(fd.get('guests') ?? 1) || 0,
+          name,
+          attendance: attendVal.value,
+          guests: attendVal.value === 'Hadir' ? guests : 0,
           message: String(fd.get('message') ?? '').trim(),
           ts: Date.now(),
         };
@@ -305,8 +433,8 @@ export class Modals {
         // refresh feed
         const feed = this.root.querySelector('#wishes-feed');
         if (feed) feed.innerHTML = this.wishesFeedHtml();
-        const countEl = feed?.previousElementSibling?.querySelector?.('.section-title');
-        void countEl;
+        const title = this.root.querySelector('.section-title:last-of-type');
+        if (title) title.textContent = `Ucapan dari Tamu (${getWishes().length})`;
         form.reset();
       });
     }
@@ -350,6 +478,79 @@ export class Modals {
     };
     tick();
     this.countdownTimer = window.setInterval(tick, 1000);
+  }
+
+  // Status acara dinamis: countdown ke acara berikutnya / sedang berlangsung / selesai
+  private updateEventStatus() {
+    const el = this.root.querySelector('#event-status');
+    if (!el) return;
+    const now = Date.now();
+    const times = wedding.events
+      .map((e) => (e as { dateIso?: string }).dateIso)
+      .filter(Boolean)
+      .map((d) => new Date(d!).getTime())
+      .sort((a, b) => a - b);
+    const last = times[times.length - 1];
+    if (!last) {
+      el.textContent = '';
+      return;
+    }
+    if (now > last + 6 * 3600000) {
+      el.textContent = 'Rangkaian acara telah selesai. Terima kasih atas doa restu Anda.';
+      el.classList.add('done');
+      return;
+    }
+    const next = times.find((t) => t > now) ?? last;
+    const diff = next - now;
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff / 3600000) % 24);
+    const m = Math.floor((diff / 60000) % 60);
+    const s = Math.floor((diff / 1000) % 60);
+    el.textContent = `Menuju ${wedding.events[times.indexOf(next)]?.title ?? 'acara'}: ${d}h ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  private googleCalUrl(eventId: string): string {
+    const ev = wedding.events.find((e) => e.id === eventId);
+    const iso = (ev as { dateIso?: string } | undefined)?.dateIso ?? wedding.date.akad;
+    const d = new Date(iso);
+    const fmt = (dt: Date) =>
+      `${dt.getUTCFullYear()}${String(dt.getUTCMonth() + 1).padStart(2, '0')}${String(dt.getUTCDate()).padStart(2, '0')}T${String(dt.getUTCHours()).padStart(2, '0')}${String(dt.getUTCMinutes()).padStart(2, '0')}00Z`;
+    const end = new Date(d.getTime() + 4 * 3600000);
+    const p = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: `${ev?.title ?? 'Acara'} - ${wedding.couple.display}`,
+      dates: `${fmt(d)}/${fmt(end)}`,
+      location: `${ev?.venue ?? ''}, ${ev?.address ?? ''}`,
+      details: ev?.description ?? '',
+    });
+    return `https://calendar.google.com/calendar/render?${p.toString()}`;
+  }
+
+  // Lightbox galeri: klik foto -> overlay full, panah navigasi
+  private bindGalleryLightbox() {
+    const grid = this.root.querySelector('#gallery-grid');
+    if (!grid) return;
+    const imgs = [...grid.querySelectorAll<HTMLImageElement>('img[data-zoom]')];
+    let idx = 0;
+    const overlay = document.createElement('div');
+    overlay.className = 'lightbox hidden';
+    overlay.innerHTML = `
+      <button class="lb-close" aria-label="Tutup">✕</button>
+      <button class="lb-nav lb-prev" aria-label="Sebelumnya">‹</button>
+      <img alt="Kenangan" />
+      <button class="lb-nav lb-next" aria-label="Berikutnya">›</button>`;
+    this.root.querySelector('.modal-card')?.appendChild(overlay);
+    const imgEl = overlay.querySelector('img')!;
+    const show = (i: number) => {
+      idx = (i + imgs.length) % imgs.length;
+      imgEl.src = imgs[idx].dataset.zoom!;
+      overlay.classList.remove('hidden');
+    };
+    imgs.forEach((im, i) => im.addEventListener('click', () => show(i)));
+    overlay.querySelector('.lb-close')!.addEventListener('click', () => overlay.classList.add('hidden'));
+    overlay.querySelector('.lb-prev')!.addEventListener('click', (e) => { e.stopPropagation(); show(idx - 1); });
+    overlay.querySelector('.lb-next')!.addEventListener('click', (e) => { e.stopPropagation(); show(idx + 1); });
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.add('hidden'); });
   }
 
   // ---------- ICS ----------

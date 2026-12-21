@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "_comment": "Slot sprite opsional — KOSONG secara default agar tidak ada request 404. Kalau mau pakai PNG sendiri: taruh file di folder ini, lalu tambahkan entry di 'characters'/'animals'/'deco' sesuai format di README.txt. File yang tidak ada di manifest tidak akan pernah di-request.",
+  "characters": {},
+  "animals": {},
+  "deco": {}
+}

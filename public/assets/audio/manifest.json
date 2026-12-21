@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "_comment": "Slot audio opsional. Kalau file tidak ada, game pakai BGM chiptune & SFX prosedural via WebAudio (tanpa error). Format: mp3/ogg/wav.",
+  "bgm": null,
+  "sfx": {
+    "open": null,
+    "close": null,
+    "step": null,
+    "success": null,
+    "discover": null
+  }
+}

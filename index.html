@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pria &amp; Wanita — Undangan Pernikahan</title>
-  <meta name="description" content="Undangan pernikahan interaktif. Jelajahi desa pernikahan kami!" />
+  <title>Faris &amp; Zain — Undangan Pernikahan</title>
+  <meta name="description" content="Undangan pernikahan interaktif Faris & Zain. Jelajahi desa pernikahan kami!" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>💍</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,29 +18,39 @@
     <!-- HUD -->
     <div id="hud" class="hidden">
       <div id="hud-top-left">
-        <button id="btn-mute" class="hud-btn" title="Suara">🔊</button>
-        <button id="btn-wishes" class="hud-btn" title="Ucapan">
-          💬<span id="wishes-badge" class="badge hidden">0</span>
+        <button id="btn-mute" class="hud-btn" title="Suara" aria-label="Suara">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
         </button>
-        <button id="btn-menu" class="hud-btn" title="Menu">☰</button>
+        <button id="btn-wishes" class="hud-btn" title="Ucapan" aria-label="Ucapan">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5c-1.5 0-3-.3-4.3-.9L3 21l1.9-5.2A8.38 8.38 0 0 1 3.5 11.5 8.5 8.5 0 0 1 12 3a8.38 8.38 0 0 1 8.5 8.5z"/></svg>
+          <span id="wishes-badge" class="badge hidden">0</span>
+        </button>
+        <button id="btn-menu" class="hud-btn" title="Menu" aria-label="Menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
       </div>
       <div id="hud-top-center">
         <div id="couple-names"></div>
         <div id="visit-progress"></div>
       </div>
       <div id="hud-top-right">
-        <button id="btn-profile" class="hud-avatar" title="Profil">👰</button>
+        <button id="btn-profile" class="hud-avatar" title="Menu" aria-label="Menu cepat">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        </button>
       </div>
       <div id="joystick"><div id="joystick-knob"></div></div>
       <div id="interact-hint" class="hidden">Tekan <b>E</b> / Tap untuk membuka</div>
+      <div id="wish-ticker" class="hidden"></div>
     </div>
 
     <!-- Quick menu (aksesibilitas) -->
     <div id="quick-menu" class="hidden">
-      <button data-modal="invitation">📜 Undangan</button>
-      <button data-modal="profile">💑 Profil & Cerita</button>
-      <button data-modal="gift">🎁 Amplop Digital</button>
-      <button data-modal="rsvp">💌 RSVP & Ucapan</button>
+      <button data-modal="invitation"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Undangan &amp; Acara</button>
+      <button data-modal="profile"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4c.9-1.3 2.3-2.4 4.3-2.4 3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z"/></svg> Profil &amp; Cerita</button>
+      <button data-modal="gift"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8c-2 0-5-1-5-4s2.5-3 5 0c2.5-3 5-1.5 5 0s-3 4-5 4z"/></svg> Amplop Digital</button>
+      <button data-modal="rsvp"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5c-1.5 0-3-.3-4.3-.9L3 21l1.9-5.2A8.38 8.38 0 0 1 3.5 11.5 8.5 8.5 0 0 1 12 3a8.38 8.38 0 0 1 8.5 8.5z"/></svg> RSVP &amp; Ucapan</button>
+      <button id="quick-share" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg> Buat Link Undangan</button>
       <button id="quick-close">Tutup</button>
     </div>
 
@@ -50,17 +60,47 @@
     <!-- Toast -->
     <div id="toast-root"></div>
 
+    <!-- Character select (setelah Buka Undangan) -->
+    <div id="char-select" class="overlay-screen hidden">
+      <div class="overlay-card">
+        <h2>Pilih Karaktermu</h2>
+        <p class="overlay-sub">Jelajahi desa sebagai…</p>
+        <div class="char-row">
+          <button class="char-btn" data-gender="player">
+            <span class="char-avatar"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="7" r="3.5"/><path d="M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></svg></span>
+            <span>Pria</span>
+          </button>
+          <button class="char-btn" data-gender="playerF">
+            <span class="char-avatar"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="7" r="3.5"/><path d="M12 12c-4 0-7 2.5-7 6v3"/><path d="M12 12c4 0 7 2.5 7 6v3"/><path d="M9 9l-2-3M15 9l2-3"/></svg></span>
+            <span>Wanita</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Welcome dialog -->
+    <div id="welcome" class="overlay-screen hidden">
+      <div class="overlay-card">
+        <h2 id="welcome-names"></h2>
+        <p class="overlay-sub">Welcome to our wedding invitation.<br>Explore the village and visit every marked spot.<br>Do stop by the RSVP desk to confirm your attendance.</p>
+        <button id="btn-start" class="btn-primary-lg">Start Exploring</button>
+      </div>
+    </div>
+
     <!-- Cover gate -->
     <div id="cover">
       <div class="cover-card">
-        <div class="cover-hearts">💍</div>
+        <div class="cover-hearts">
+          <svg viewBox="0 0 24 24" width="52" height="52" fill="#a0527a"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4c.9-1.3 2.3-2.4 4.3-2.4 3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="translate(0,-1)"/><circle cx="12" cy="9.5" r="2.6" fill="#fff0f6"/></svg>
+        </div>
         <h1 id="cover-names"></h1>
-        <p class="cover-sub">The Wedding</p>
+        <p class="cover-sub">Undangan Pernikahan</p>
         <p id="cover-date" class="cover-date"></p>
         <p class="cover-invite">Kepada Yth. Bapak/Ibu/Saudara/i,</p>
-        <p class="cover-invite-sub">tanpa mengurangi rasa hormat, kami mengundang Anda untuk berbuka undangan pernikahan kami.</p>
+        <p id="cover-greeting" class="cover-greeting hidden"></p>
+        <p class="cover-invite-sub">tanpa mengurangi rasa hormat, kami mengundang Anda untuk membuka undangan pernikahan kami.</p>
         <button id="btn-open">Buka Undangan</button>
-        <p class="cover-hint">Jelajahi desa dengan WASD / joystick, temukan 4 tempat istimewa! 🗺️</p>
+        <p class="cover-hint">Jelajahi desa dengan WASD / joystick, temukan 4 tempat istimewa!</p>
       </div>
     </div>
   </div>

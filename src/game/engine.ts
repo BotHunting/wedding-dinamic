@@ -6,7 +6,7 @@ import { Renderer, RenderState, EntityState } from './renderer';
 import { Input } from './input';
 import { Interaction } from './interaction';
 import { GameAudio } from './audio';
-import { MAP_W, MAP_H, SPAWN, isBlocked, npcs, gridToWorld } from './map';
+import { MAP_W, MAP_H, SPAWN, isBlocked, npcs, gridToWorld, pois } from './map';
 import { Dir } from './sprites';
 
 const SPEED = 4.2; // tile per detik
@@ -32,6 +32,7 @@ export class Engine {
   private last = 0;
   private nearestPoiId: string | null = null;
   private running = false;
+  private playerPalette: 'player' | 'playerF' = 'player';
 
   constructor(canvas: HTMLCanvasElement, joystick: HTMLElement, knob: HTMLElement, hooks: EngineHooks) {
     this.renderer = new Renderer(canvas);
@@ -51,6 +52,35 @@ export class Engine {
 
     this.input.onInteract(() => this.tryInteract());
     this.input.bindTap(canvas);
+
+    // tap langsung pada pill label / objek POI
+    let downX = 0;
+    let downY = 0;
+    canvas.addEventListener('pointerdown', (e) => {
+      downX = e.clientX;
+      downY = e.clientY;
+    });
+    canvas.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 14) return; // bukan tap
+      const hit = this.poiAtScreen(e.clientX, e.clientY);
+      if (hit) {
+        this.audio.sfx('open');
+        this.hooks.onInteract(hit.modal);
+      }
+    });
+  }
+
+  private poiAtScreen(clientX: number, clientY: number) {
+    const rect = this.renderer.viewRect();
+    // koordinat client (css px) -> logical viewport (css / zoom)
+    const cx = (clientX - rect.left) / this.renderer.zoom;
+    const cy = (clientY - rect.top) / this.renderer.zoom;
+    for (const poi of pois) {
+      const p = this.renderer.worldToScreen(poi.gx + 0.5, poi.gy + 0.5);
+      // area pill (di atas objek) + ring di tanah
+      if (Math.abs(cx - p.x) < 90 && cy > p.y - 90 && cy < p.y + 24) return poi;
+    }
+    return null;
   }
 
   start() {
@@ -87,6 +117,11 @@ export class Engine {
       this.audio.sfx('open');
       this.hooks.onInteract(poi.modal);
     }
+  }
+
+  // Dipanggil dari character select (Pria/Wanita)
+  setPlayerPalette(p: 'player' | 'playerF') {
+    this.playerPalette = p;
   }
 
   // Dipanggil main.ts saat modal dibuka lewat quick menu
@@ -231,6 +266,7 @@ export class Engine {
         frame: this.player.frame,
         moving: this.player.moving,
         flip: (this.player as { flip?: boolean }).flip,
+        palette: this.playerPalette,
       },
       npcs: [...this.npcStates.values()].map((n) => ({
         x: n.x, y: n.y, dir: n.dir, frame: n.frame, moving: n.moving, palette: n.palette as EntityState['palette'], flip: n.flip,

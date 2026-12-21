@@ -1,98 +1,84 @@
-# 💑 Wedding Website for Faris and Nadia
+# 💑 Wedding Village — Pria & Wanita
 
-<div align="center">
-  <img src="assets/img/about.jpg" alt="Faris and Nadia" width="600"/>
-  <p><em>A beautiful wedding website celebrating the union of Faris and Nadia</em></p>
-</div>
+Undangan pernikahan interaktif bertema **mini-game eksplorasi 2D pixel-art**.
+Tamu menjelajahi desa isometrik menggunakan avatar pengantin pria untuk menemukan
+4 zona informasi: **Undangan, Profil & Cerita, Amplop Digital, RSVP & Ucapan**.
 
-## ✨ Overview
+## ✨ Fitur
 
-This project is a wedding website dedicated to celebrating the union of Faris and Nadia. It provides information about their love story, wedding events, a gallery of memories, and a way for guests to get in touch.
+- **🗺️ Dunia isometrik** — desa pixel-art dengan rumah joglo, pohon, lampu, kolam, dan hewan peliharaan (kambing, kucing, ayam)
+- **🚶‍♂️ Kontrol gerak** — `WASD`/Panah di PC, virtual joystick di HP
+- **🏆 Progress tracker** — HUD menampilkan jumlah tempat yang sudah dikunjungi (tersimpan di `localStorage`)
+- **📜 4 zona POI** — papan bunga (profil), tumpukan kado (gift), pendopo utama (undangan), gerbang tamu (RSVP)
+- **📅 Undangan** — countdown, detail acara, tombol unduh `.ics`, dan peta Google Maps
+- **💌 RSVP & Ucapan** — form konfirmasi hadir + kirim via WhatsApp, feed ucapan tamu
+- **🎁 Amplop digital** — rekening bank + tombol salin + slot QRIS + link Trakteer
+- **🔊 Audio** — BGM chiptune & SFX procedural via WebAudio (tanpa file audio), dengan tombol mute
+- **📱 Aksesibilitas** — quick menu HUD untuk membuka semua konten tanpa bermain game
+- **⚡ Ringan** — Vite + TypeScript + Canvas 2D, bundle ~42 KB, tanpa engine berat
 
-## 🎯 Features
+## 🛠️ Tech Stack
 
-- **📱 Responsive Design** - Beautiful and fully responsive on all devices
-- **🏠 Homepage** - Elegant hero section, couple's introduction, and recent photos
-- **💕 Our Story** - Interactive timeline of Faris and Nadia's journey together
-- **📅 Events** - Wedding ceremony and reception details with time and location
-- **📸 Gallery** - Beautiful photo gallery with lightbox functionality
-- **📝 Blog** - Wedding planning updates and couple's experiences
-- **📞 Contact** - Guest information form and contact details
-
-## 🗂️ Project Structure
-
-```
-wedding-website/
-├── assets/
-│   ├── css/
-│   │   └── main.css
-│   ├── js/
-│   │   └── main.js
-│   ├── vendor/
-│   │   ├── aos/
-│   │   ├── bootstrap/
-│   │   ├── bootstrap-icons/
-│   │   ├── glightbox/
-│   │   ├── php-email-form/
-│   │   └── swiper/
-│   └── img/
-│       ├── favicon.png
-│       ├── apple-touch-icon.png
-│       ├── about.jpg
-│       ├── hero-carousel/
-│       └── recent-photos/
-├── index.html
-├── our-story.html
-├── events.html
-├── gallery.html
-├── blog.html
-└── contact.html
-```
+- **Vite 6 + TypeScript** — build tool & type safety
+- **HTML5 Canvas 2D** — rendering isometrik dengan y-sorting
+- **WebAudio API** — musik & efek suara prosedural
+- **DOM + CSS** — HUD, modal, dan form (teks tajam & mudah di-scroll di HP)
 
 ## 🚀 Quick Start
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/wedding-website.git
-   cd wedding-website
-   ```
+```bash
+npm install
+npm run dev      # development → http://localhost:5173
+npm run build    # production → dist/
+npm run preview  # preview hasil build
+```
 
-2. **Open in browser**
-   - Double-click `index.html` or open it with your preferred browser
+Deploy ke Vercel/Netlify/GitHub Pages cukup dengan `npm run build` — `dist/` adalah static site penuh.
 
-3. **Customize content**
-   - Update HTML files with your personal content
-   - Modify images in `assets/img/`
-   - Adjust styles in `assets/css/main.css`
-   - Add functionality in `assets/js/main.js`
+## 🗂️ Struktur Proyek
 
-## 🛠️ Technologies Used
+```
+├── index.html               # shell: canvas + HUD + cover gate
+├── src/
+│   ├── config/
+│   │   └── wedding.ts       # ★ SATU file pusat: nama, tanggal, acara,
+│   │                        #   rekening, cerita, galeri, zona peta
+│   ├── game/
+│   │   ├── engine.ts        # game loop, pergerakan, collision, NPC wander
+│   │   ├── map.ts           # tilemap 16×16, objek dunia, POI, spawn, NPC
+│   │   ├── renderer.ts      # proyeksi isometrik, y-sort, gambar objek
+│   │   ├── sprites.ts       # sprite pixel-art prosedural (tanpa PNG)
+│   │   ├── input.ts         # keyboard WASD/Arrow + virtual joystick
+│   │   ├── interaction.ts   # deteksi POI + visitedZones (localStorage)
+│   │   └── audio.ts         # BGM chiptune + SFX via WebAudio
+│   ├── ui/
+│   │   ├── hud.ts           # nama mempelai, progress, badge ucapan
+│   │   ├── modals.ts        # Invitation, Profil, Gift, RSVP & wishes
+│   │   └── toast.ts         # notifikasi kecil
+│   ├── styles/main.css      # tema pixel/retro-modern
+│   └── main.ts              # bootstrap
+└── assets/img/              # foto couple, galeri, member (dari undangan lama)
+```
 
-- ![HTML5](https://img.shields.io/badge/-HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
-- ![CSS3](https://img.shields.io/badge/-CSS3-1572B6?style=flat-square&logo=css3)
-- ![JavaScript](https://img.shields.io/badge/-JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-- ![Bootstrap](https://img.shields.io/badge/-Bootstrap-7952B3?style=flat-square&logo=bootstrap&logoColor=white)
-- ![PHP](https://img.shields.io/badge/-PHP-777BB4?style=flat-square&logo=php&logoColor=white)
+## ⚙️ Kustomisasi
 
-## 🤝 Contributing
+Semua konten ada di **`src/config/wedding.ts`**:
 
-Contributions are welcome! Feel free to:
+- Nama mempelai, tanggal & countdown → `couple`, `date`
+- Acara, alamat, link peta → `events[]`
+- Rekening bank & QRIS → `gift`
+- Nomor WhatsApp RSVP → `rsvp.whatsapp`
+- Cerita, keluarga, galeri → `story`, `gallery`
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+Layout desa & zona POI → `src/game/map.ts` (`pois`, `objects`).
+
+## 🎮 Cara Bermain
+
+1. Buka undangan → klik **Buka Undangan**
+2. Gerakkan avatar dengan **WASD/Arrow** (PC) atau **joystick** (HP)
+3. Dekati marker berwarna dan tekan **E** / tap layar untuk membuka konten
+4. Kunjungi semua 4 tempat untuk menyelesaikan eksplorasi 🎉
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details.
-
-## 📬 Contact
-
-For any questions or suggestions, please reach out through the contact form on the website.
-
----
-<div align="center">
-  Made with ❤️ for Faris and Nadia's special day
-</div>
+MIT — lihat [LICENSE.md](LICENSE.md).

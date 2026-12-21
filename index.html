@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pria &amp; Wanita — Undangan Pernikahan</title>
+  <meta name="description" content="Undangan pernikahan interaktif. Jelajahi desa pernikahan kami!" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>💍</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet" />
+
+</head>
+<body>
+  <div id="app">
+    <canvas id="game"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div id="hud-top-left">
+        <button id="btn-mute" class="hud-btn" title="Suara">🔊</button>
+        <button id="btn-wishes" class="hud-btn" title="Ucapan">
+          💬<span id="wishes-badge" class="badge hidden">0</span>
+        </button>
+        <button id="btn-menu" class="hud-btn" title="Menu">☰</button>
+      </div>
+      <div id="hud-top-center">
+        <div id="couple-names"></div>
+        <div id="visit-progress"></div>
+      </div>
+      <div id="hud-top-right">
+        <button id="btn-profile" class="hud-avatar" title="Profil">👰</button>
+      </div>
+      <div id="joystick"><div id="joystick-knob"></div></div>
+      <div id="interact-hint" class="hidden">Tekan <b>E</b> / Tap untuk membuka</div>
+    </div>
+
+    <!-- Quick menu (aksesibilitas) -->
+    <div id="quick-menu" class="hidden">
+      <button data-modal="invitation">📜 Undangan</button>
+      <button data-modal="profile">💑 Profil & Cerita</button>
+      <button data-modal="gift">🎁 Amplop Digital</button>
+      <button data-modal="rsvp">💌 RSVP & Ucapan</button>
+      <button id="quick-close">Tutup</button>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-root"></div>
+
+    <!-- Toast -->
+    <div id="toast-root"></div>
+
+    <!-- Cover gate -->
+    <div id="cover">
+      <div class="cover-card">
+        <div class="cover-hearts">💍</div>
+        <h1 id="cover-names"></h1>
+        <p class="cover-sub">The Wedding</p>
+        <p id="cover-date" class="cover-date"></p>
+        <p class="cover-invite">Kepada Yth. Bapak/Ibu/Saudara/i,</p>
+        <p class="cover-invite-sub">tanpa mengurangi rasa hormat, kami mengundang Anda untuk berbuka undangan pernikahan kami.</p>
+        <button id="btn-open">Buka Undangan</button>
+        <p class="cover-hint">Jelajahi desa dengan WASD / joystick, temukan 4 tempat istimewa! 🗺️</p>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

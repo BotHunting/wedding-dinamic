@@ -1,0 +1,40 @@
+name: 💡 Permintaan Fitur
+description: Usulkan fitur atau peningkatan baru.
+title: "[Fitur]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Masalah / kebutuhan
+      description: Apa yang ingin dicapai atau masalah yang dihadapi?
+      placeholder: Contoh: kami ingin tamu bisa mengunggah foto ke galeri...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Usulan solusi
+      description: Bagaimana fitur ini harus bekerja?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area terkait
+      multiple: true
+      options:
+        - Dunia game / map
+        - Sprite / aset visual
+        - HUD & kontrol
+        - Modal & konten
+        - Audio
+        - Data undangan (wedding.ts)
+        - Lainnya
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Catatan tambahan
+      description: Mockup, referensi, atau konteks lain (opsional).

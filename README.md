@@ -131,6 +131,13 @@ Sprite prosedural tetap ada sebagai **fallback otomatis** bila file PNG
 gagal dimuat — tidak ada error 404. Detail slot: `public/assets/sprites/README.txt`
 dan `public/assets/README.md`.
 
+## 🤝 Kontribusi & Komunitas
+
+- Ingin berkontribusi? Baca [CONTRIBUTING.md](CONTRIBUTING.md)
+- Lapor bug → [issue template](../../issues/new/choose)
+- Lapor celah keamanan → [SECURITY.md](SECURITY.md)
+- Kode etik → [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+
 ## 📄 License
 
 MIT — lihat [LICENSE.md](LICENSE.md).

@@ -1,0 +1,60 @@
+name: 🐛 Laporan Bug
+description: Laporkan bug atau perilaku tidak sesuai pada undangan.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih sudah melaporkan! Isi formulir di bawah sebisa mungkin
+        agar bug cepat direproduksi.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Apa yang terjadi?
+      description: Jelaskan bug-nya sejelas mungkin.
+      placeholder: Contoh: tombol Buka Undangan tidak merespons di HP...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Seharusnya bagaimana?
+      placeholder: Contoh: game world harus muncul setelah tombol ditekan.
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Perangkat & browser
+      options:
+        - Android (Chrome)
+        - iOS (Safari)
+        - Desktop (Chrome/Edge)
+        - Desktop (Firefox)
+        - Desktop (Safari)
+        - Lainnya
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Langkah reproduksi
+      description: Langkah-langkah untuk memunculkan bug.
+      placeholder: |
+        1. Buka http://localhost:5173
+        2. Klik Buka Undangan
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot / rekaman layar
+      description: Lampirkan screenshot atau rekaman (boleh kosong).
+      placeholder: Seret & lepas gambar di sini.
+  - type: input
+    id: url
+    attributes:
+      label: URL halaman
+      placeholder: https://.../?to=Nama+Tamu

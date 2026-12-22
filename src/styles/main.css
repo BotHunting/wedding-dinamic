@@ -46,10 +46,12 @@ html, body {
   backdrop-filter: blur(6px);
 }
 .cover-hearts { font-size: 3rem; animation: float 2s ease-in-out infinite; }
+.cover-eyebrow { letter-spacing: 0.4em; text-transform: uppercase; font-size: 0.7rem; color: #b0768f; margin: 0; }
 .cover-card h1 {
   font-family: 'Great Vibes', cursive; font-size: 2.6rem; color: var(--pink);
   margin: 0.2rem 0;
 }
+.cover-card h1 .amp { color: #c9a0b4; font-size: 0.8em; padding: 0 0.15em; }
 .cover-sub { letter-spacing: 0.35em; text-transform: uppercase; font-size: 0.75rem; color: #a08; }
 .cover-date { font-weight: 700; color: var(--ink); margin: 0.4rem 0; }
 .cover-invite { font-size: 0.85rem; margin-top: 1rem; }

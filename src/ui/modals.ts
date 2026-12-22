@@ -229,7 +229,7 @@ export class Modals {
         <img id="qris-img" src="${g.qrisImage}" alt="QRIS" loading="lazy"
              onerror="this.closest('.qris-wrap').querySelector('.qris-empty').classList.remove('hidden');this.remove()" />
         <div class="qris-empty hidden">
-          <p>📷 Gambar QRIS belum tersedia.<br>Taruh file di <code>public/assets/img/qris.png</code></p>
+          <p>📷 Gambar QRIS belum tersedia.<br>Taruh file di <code>public/assets/qris.png</code></p>
         </div>
         <p class="qris-caption">Scan untuk bayar via QRIS</p>
         <div class="qris-actions">
@@ -487,6 +487,7 @@ export class Modals {
       els.h.textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
       els.m.textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
       els.s.textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+      this.updateEventStatus();
     };
     tick();
     this.countdownTimer = window.setInterval(tick, 1000);
@@ -569,10 +570,12 @@ export class Modals {
   private downloadIcs(eventId: string) {
     const ev = wedding.events.find((e) => e.id === eventId);
     if (!ev) return;
-    const [datePart, timePart] = wedding.date.akad.split('T');
+    // Gunakan dateIso per-acara; fallback ke akad
+    const isoSource = (ev as { dateIso?: string }).dateIso ?? wedding.date.akad;
+    const [datePart, timePart] = isoSource.split('T');
     const [hh, mm] = timePart.slice(0, 5).split(':');
     const dtStart = `${datePart.replace(/-/g, '')}T${hh}${mm}00`;
-    const end = new Date(wedding.date.akad).getTime() + 4 * 3600000;
+    const end = new Date(isoSource).getTime() + 4 * 3600000;
     const e = new Date(end);
     const pad = (n: number) => String(n).padStart(2, '0');
     const dtEnd = `${e.getFullYear()}${pad(e.getMonth() + 1)}${pad(e.getDate())}T${pad(e.getHours())}${pad(e.getMinutes())}00`;

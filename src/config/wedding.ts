@@ -75,7 +75,7 @@ export const wedding = {
       { bank: 'BNI', number: '0000000000', holder: 'Pria & Wanita' },
     ],
     // TODO: ganti qris.png dengan gambar QRIS resmi dari bank
-    qrisImage: 'assets/img/qris.png',
+    qrisImage: 'assets/qris.png',
   },
 
   rsvp: {
@@ -142,14 +142,14 @@ export const wedding = {
   },
 
   gallery: [
-    'assets/img/gallery/gallery-1.svg',
-    'assets/img/gallery/gallery-2.svg',
-    'assets/img/gallery/gallery-3.svg',
-    'assets/img/gallery/gallery-4.svg',
-    'assets/img/gallery/gallery-5.svg',
-    'assets/img/gallery/gallery-6.svg',
-    'assets/img/gallery/gallery-7.svg',
-    'assets/img/gallery/gallery-8.svg',
+    'assets/gallery/gallery-1.svg',
+    'assets/gallery/gallery-2.svg',
+    'assets/gallery/gallery-3.svg',
+    'assets/gallery/gallery-4.svg',
+    'assets/gallery/gallery-5.svg',
+    'assets/gallery/gallery-6.svg',
+    'assets/gallery/gallery-7.svg',
+    'assets/gallery/gallery-8.svg',
   ],
 
   // Avatar pemain = sprite prosedural (kemeja batik + peci) di sprites.ts

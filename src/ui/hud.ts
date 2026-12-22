@@ -18,8 +18,12 @@ export class Hud {
 
   constructor() {
     this.namesEl.textContent = wedding.couple.display;
-    this.coverNames.textContent = wedding.couple.display;
-    this.coverDate.textContent = '27 Desember 2025';
+    // Format nama cover 3-bagian: Mempelai Pria & Mempelai Wanita
+    this.coverNames.innerHTML = `${escapeHtml(wedding.couple.groomNick)}<span class="amp">&amp;</span>${escapeHtml(wedding.couple.brideNick)}`;
+    // Tanggal display dinamis dari wedding.date.akad -> "27 . 12 . 25"
+    const d = new Date(wedding.date.akad);
+    const p = (n: number) => String(n).padStart(2, '0');
+    this.coverDate.textContent = `${p(d.getDate())} . ${p(d.getMonth() + 1)} . ${String(d.getFullYear()).slice(2)}`;
     this.progressEl.textContent = 'Jelajahi desa & temukan semua tempat!';
   }
 
@@ -66,4 +70,8 @@ export class Hud {
     this.menuBtn.onclick = onMenu;
     this.profileBtn.onclick = onProfile;
   }
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 }

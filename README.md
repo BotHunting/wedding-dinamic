@@ -1,12 +1,13 @@
-# 💑 Wedding Village — Faris & Zain
+# 💑 Wedding Village — Pria & Wanita
 
 Undangan pernikahan interaktif bertema **mini-game eksplorasi desa isometrik**,
 replika visual dari desain *Isometric Village* (`our-wedding.link`).
 Tamu menjelajahi desa menggunakan avatar pengantin (pilih Pria/Wanita) untuk
 menemukan **5 tempat**: **Invitation, RSVP, Profil & Cerita, Gift, Send Wishes**.
 
-> Mempelai: **Achmad Faris Zubaidi, A.Ma.PBK., S.Kom.** (*Zubed*) & **'Arifah Zain, S.Pd.** (*Zain*)
-> Display: **Faris & Zain** · Hashtag #FarisZain
+> Mempelai: **Pria** & **Wanita** — data asli dianonimkan di repo publik;
+> isi `src/config/wedding.ts` dengan data pernikahan sebenarnya.
+> Display: **Pria & Wanita** · Hashtag #PriaWanita
 
 ## ✨ Fitur
 
@@ -99,7 +100,7 @@ Semua konten di **`src/config/wedding.ts`**:
 - Acara, alamat, link peta → `events[]`
 - Rekening bank & QRIS → `gift`
 - Nomor WhatsApp RSVP → `rsvp.whatsapp`
-- Sosmed (`@bot.hunting`) → `social`
+- Sosmed → `social`
 - Cerita, keluarga, galeri → `story`, `gallery`
 
 Data yang masih perlu dicek/diisi ditandai `// TODO:` di file tersebut

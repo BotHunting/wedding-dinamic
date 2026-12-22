@@ -206,7 +206,7 @@ export class Modals {
         <a class="btn btn-ghost" href="${wedding.social.tiktok}" target="_blank" rel="noopener">TikTok</a>
         <a class="btn btn-ghost" href="${wedding.social.instagram}" target="_blank" rel="noopener">Instagram</a>
       </div>
-      <p class="social-handle">@bot.hunting</p>`;
+      ${wedding.social.handle ? `<p class="social-handle">${wedding.social.handle}</p>` : ''}`;
   }
 
   // ---------- GIFT ----------

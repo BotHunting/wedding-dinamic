@@ -19,12 +19,13 @@ export interface WeddingEvent {
 
 export const wedding = {
   couple: {
-    groom: 'Achmad Faris Zubaidi, A.Ma.PBK., S.Kom.',
-    groomNick: 'Zubed',
-    bride: "'Arifah Zain, S.Pd.",
-    brideNick: 'Zain',
-    display: 'Faris & Zain',
-    hashtag: '#FarisZain',
+    // TODO: isi data asli mempelai (sudah dianonimkan untuk repo publik)
+    groom: 'Mempelai Pria',
+    groomNick: 'Pria',
+    bride: 'Mempelai Wanita',
+    brideNick: 'Wanita',
+    display: 'Pria & Wanita',
+    hashtag: '#PriaWanita',
     // TODO: isi nama lengkap orang tua kedua mempelai
     parentGroom: 'Putra dari Bapak ... & Ibu ...',
     parentBride: 'Putri dari Bapak ... & Ibu ...',
@@ -70,30 +71,32 @@ export const wedding = {
     title: 'Amplop Digital',
     note: 'Terima kasih atas doa, restu, dan kehadiran Bapak/Ibu/Saudara/i yang menjadi bagian dari kebahagiaan kami.',
     accounts: [
-      { bank: 'BNI', number: '1348542066', holder: 'Faris & Zain' },
+      // TODO: ganti dengan nomor rekening & QRIS resmi
+      { bank: 'BNI', number: '0000000000', holder: 'Pria & Wanita' },
     ],
     // TODO: ganti qris.png dengan gambar QRIS resmi dari bank
     qrisImage: 'assets/img/qris.png',
   },
 
   rsvp: {
-    // TODO: verifikasi nomor WhatsApp aktif tujuan RSVP
-    whatsapp: '6281290320438',
-    whatsappDisplay: '081 290 320 438',
-    email: 'bot.hunting101@gmail.com',
+    // TODO: verifikasi nomor WhatsApp aktif tujuan RSVP (sudah dianonimkan)
+    whatsapp: '',
+    whatsappDisplay: '',
+    email: '',
   },
 
   social: {
-    // TODO: verifikasi handle resmi
-    youtube: 'https://www.youtube.com/@bot.hunting',
-    tiktok: 'https://www.tiktok.com/@bot.hunting',
-    instagram: 'https://www.instagram.com/bot.hunting/',
+    // TODO: verifikasi handle resmi (sudah dianonimkan)
+    handle: '',
+    youtube: '#',
+    tiktok: '#',
+    instagram: '#',
   },
 
   story: {
     verse: '"Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu…" — QS. Ar-Rum: 21',
     intro:
-      'Kami pertama kali saling kenal lewat obrolan santai di WhatsApp. Waktu itu, aku (Faris) cuma mau basa-basi, tapi Zain ternyata orangnya hangat dan sopan banget. Makin ngobrol, makin nyaman. Awalnya teman biasa, tapi entah kenapa hati ini makin tertarik.',
+      'Kami pertama kali saling kenal lewat obrolan santai di WhatsApp. Waktu itu, aku (pria) cuma mau basa-basi, tapi dia (wanita) ternyata orangnya hangat dan sopan banget. Makin ngobrol, makin nyaman. Awalnya teman biasa, tapi entah kenapa hati ini makin tertarik.',
     points: [
       'Obrolan singkat yang jadi awal cerita panjang.',
       'Perasaan tumbuh perlahan tapi pasti.',
@@ -102,7 +105,7 @@ export const wedding = {
     chapters: [
       {
         title: 'Momen Spesial Pertama',
-        text: 'Pertama kali ketemu langsung, aku deg-degan sih. Tapi Zain tetap jadi dirinya yang tenang dan sopan. Dari situ aku makin yakin, dia orang yang aku cari.',
+        text: 'Pertama kali ketemu langsung, aku deg-degan sih. Tapi dia tetap jadi dirinya yang tenang dan sopan. Dari situ aku makin yakin, dia orang yang aku cari.',
         image: 'assets/img/featured-members-1.svg',
       },
       {
@@ -121,16 +124,16 @@ export const wedding = {
         name: 'Ibu Mempelai Pria',
         role: 'Ibu',
         image: 'assets/img/member-1.svg',
-        desc: 'Sosok hangat yang selalu mendoakan dan menjadi tempat pulang terbaik dalam hidup Faris.',
+        desc: 'Sosok hangat yang selalu mendoakan dan menjadi tempat pulang terbaik dalam hidup mempelai pria.',
       },
       {
         name: 'Ibu Mempelai Wanita',
         role: 'Ibu',
         image: 'assets/img/member-2.svg',
-        desc: 'Sosok lembut yang selalu menyebarkan kasih dan cinta dalam kehidupan Zain.',
+        desc: 'Sosok lembut yang selalu menyebarkan kasih dan cinta dalam kehidupan mempelai wanita.',
       },
       {
-        name: 'Kak Anik',
+        name: 'Panitia',
         role: 'Juru Kunci & Intel',
         image: 'assets/img/member-3.svg',
         desc: 'Penjaga rahasia, pengamat diam-diam, sekaligus sahabat tempat berbagi cerita di balik layar.',

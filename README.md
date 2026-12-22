@@ -1,31 +1,35 @@
 # 💑 Wedding Village — Faris & Zain
 
-Undangan pernikahan interaktif bertema **mini-game eksplorasi 2D pixel-art**.
-Tamu menjelajahi desa isometrik menggunakan avatar pengantin pria untuk menemukan
-4 zona informasi: **Undangan, Profil & Cerita, Amplop Digital, RSVP & Ucapan**.
+Undangan pernikahan interaktif bertema **mini-game eksplorasi desa isometrik**,
+replika visual dari desain *Isometric Village* (`our-wedding.link`).
+Tamu menjelajahi desa menggunakan avatar pengantin (pilih Pria/Wanita) untuk
+menemukan **5 tempat**: **Invitation, RSVP, Profil & Cerita, Gift, Send Wishes**.
 
-> Mempelai: **Achmad Faris Zubaidi** (*Zubed*) & **'Arifah Zain, S.Pd.** (*Zain*)
+> Mempelai: **Achmad Faris Zubaidi, A.Ma.PBK., S.Kom.** (*Zubed*) & **'Arifah Zain, S.Pd.** (*Zain*)
+> Display: **Faris & Zain** · Hashtag #FarisZain
 
 ## ✨ Fitur
 
-- **🗺️ Dunia isometrik** — desa pixel-art dengan rumah joglo, pohon, lampu, kolam, dan hewan peliharaan (kambing, kucing, ayam)
-- **🚶‍♂️ Kontrol gerak** — `WASD`/Panah di PC, virtual joystick di HP
-- **🏆 Progress tracker** — HUD menampilkan jumlah tempat yang sudah dikunjungi (tersimpan di `localStorage`)
-- **📜 4 zona POI** — papan bunga (profil), tumpukan kado (gift), pendopo utama (undangan), gerbang tamu (RSVP)
-- **📅 Undangan** — countdown, detail acara (Akad Nikah & Walimatul Ursy), tombol unduh `.ics`, dan peta lokasi
-- **💌 RSVP & Ucapan** — form konfirmasi hadir + kirim via WhatsApp, feed ucapan tamu
-- **🎁 Amplop digital** — rekening Bank BNI + tombol salin + gambar QRIS (perbesar/unduh)
+- **🖼️ Dunia image-based** — `map.png` referensi sebagai latar 1920×1071 + sprite PNG asli untuk 6 objek dan 6 hewan ambient (ayam ×2, bebek, kambing, burung ×2)
+- **🚶‍♂️ Karakter walk-sheet** — `walk_male.png` / `walk_female.png` (sheet 3×3: arah × frame jalan), animasi jalan + flip kiri/kanan
+- **🗺️ 5 zona POI** — pill label krem melayang di atas tiap objek (anti-terpotong di tepi layar), ring highlight berdenyut, pad emas di tanah
+- **👥 Character select** — pilih avatar Pria/Wanita sebelum mulai + welcome dialog
+- **🏆 Progress tracker** — `X/5 tempat sudah dikunjungi` → "Semua tempat sudah dikunjungi. Terima kasih!" (tersimpan di `localStorage`)
+- **📜 Invitation** — countdown, status acara dinamis, detail Akad Nikah & Walimatul Ursy, Google Calendar + `.ics`, satu peta lazy-load + petunjuk arah
+- **💌 RSVP & Ucapan** — pill Hadir/Berhalangan + stepper jumlah tamu, kirim via WhatsApp, auto-fill `?to=Nama+Tamu`, feed ucapan + badge HUD + ticker melayang
+- **📮 Send Wishes** — POI mailbox kotak surat dengan feed ucapan tamu
+- **🎁 Amplop digital** — rekening Bank BNI + salin + QRIS (perbesar/unduh)
+- **🖼️ Profil & Cerita** — biodata + QS. Ar-Rum: 21 + timeline + galeri lightbox + sosmed
 - **🔊 Audio** — BGM chiptune & SFX procedural via WebAudio (tanpa file audio), tombol mute; slot file audio opsional
-- **📱 Aksesibilitas** — quick menu HUD untuk membuka semua konten tanpa bermain game
-- **⚡ Ringan** — Vite + TypeScript + Canvas 2D, bundle ~42 KB, tanpa engine berat
-- **🎨 Sprite opsional** — timpa sprite prosedural dengan PNG sendiri via `public/assets/sprites/manifest.json`
+- **📱 Aksesibilitas** — quick menu HUD (5 POI + Buat Link Undangan), tap langsung pada pill/objek POI
+- **⚡ Ringan** — Vite + TypeScript + Canvas 2D, bundle ~53 KB JS, tanpa engine berat
 
 ## 🛠️ Tech Stack
 
 - **Vite 6 + TypeScript** — build tool & type safety
-- **HTML5 Canvas 2D** — rendering isometrik dengan y-sorting
-- **WebAudio API** — musik & efek suara prosedural
-- **DOM + CSS** — HUD, modal, dan form (teks tajam & mudah di-scroll di HP)
+- **HTML5 Canvas 2D** — renderer image-world dengan y-sorting, DPR scaling, `imageSmoothingEnabled` presisi
+- **WebAudio API** — musik & efek suara prosedural + fade-in 0→0.45
+- **DOM + CSS** — HUD, modal, cover gate (teks tajam & mudah di-scroll di HP)
 
 ## 🚀 Cara Menjalankan
 
@@ -39,53 +43,57 @@ npm run preview    # preview hasil build → http://localhost:4173
 ### ⚠️ Penting: JANGAN buka `index.html` source langsung via Apache/XAMPP
 
 `index.html` di root adalah **source Vite** — ia me-reference `/src/main.ts`
-yang harus dikompilasi dulu. Membukanya langsung di `http://localhost/wedding-dinamic/`
-akan menampilkan HTML mentah tanpa CSS/canvas.
+yang harus dikompilasi dulu. Membukanya langsung akan menampilkan HTML mentah
+tanpa CSS/canvas.
 
 **Cara yang benar:**
 
 | Tujuan | Cara |
 |---|---|
 | Development lokal | `npm run dev` → buka `http://localhost:5173` |
-| Deploy (Vercel/Netlify/dll) | `npm run build` → upload isi folder **`dist/``** |
-| Apache/XAMPP lokal | `npm run build`, lalu buka `http://localhost/wedding-dinamic/` — file `.htaccess` di root otomatis me-rewrite semua request ke `dist/` (syarat: `mod_rewrite` + `AllowOverride` aktif). Alternatif tanpa `.htaccess`: copy isi `dist/` ke `htdocs/wedding-dinamic/` atau buka `http://localhost/wedding-dinamic/dist/` |
+| Deploy (Vercel/Netlify/dll) | `npm run build` → upload isi folder **`dist/`** |
+| Apache/XAMPP lokal | `npm run build`, lalu buka `http://localhost/wedding-dinamic/` — `.htaccess` di root me-rewrite request ke `dist/` (syarat: `mod_rewrite` + `AllowOverride`). Alternatif: copy isi `dist/` ke `htdocs/wedding-dinamic/` atau buka `.../dist/` |
 
-`vite.config.ts` sudah memakai `base: './'` sehingga build aman dipakai di
-root domain **maupun subpath** (mis. `domain.com/wedding-dinamic/`).
+`vite.config.ts` memakai `base: './'` sehingga build aman di root domain
+**maupun subpath** (mis. `domain.com/wedding-dinamic/`).
 
 ## 🗂️ Struktur Proyek
 
 ```
-├── index.html               # shell: canvas + HUD + cover gate (source Vite)
+├── index.html               # shell: canvas + HUD + cover + char select + welcome
 ├── public/
 │   └── assets/
-│       ├── img/             # foto couple, galeri, member, qris.png
-│       ├── sprites/         # SLOT sprite PNG opsional + manifest.json
-│       └── audio/           # SLOT audio opsional (bgm.mp3, sfx) + manifest.json
+│       ├── img/             # reference-map.png (latar dunia) + galeri SVG + qris.png
+│       ├── props/           # 6 objek dunia: pelaminan, guestbook, board,
+│       │                    #   giftpile, mailbox, couple (anchor kaki -50%,-88%)
+│       ├── sprites/         # walk_male/female.png (sheet 324×600) + anim_*.png
+│       │   └── manifest.json# SATU loader semua aset (version 2)
+│       └── audio/           # SLOT bgm.mp3 + sfx opsional + manifest.json
 ├── src/
 │   ├── config/
 │   │   └── wedding.ts       # ★ SATU file pusat: nama, tanggal, acara,
-│   │                        #   rekening, cerita, galeri, zona peta
+│   │                        #   rekening, cerita, galeri, sosmed (+ // TODO:)
 │   ├── game/
-│   │   ├── engine.ts        # game loop, pergerakan, collision, NPC wander
-│   │   ├── map.ts           # tilemap 16×16, objek dunia, POI, spawn, NPC
-│   │   ├── renderer.ts      # proyeksi isometrik, y-sort, gambar objek
-│   │   ├── sprites.ts       # sprite pixel-art prosedural + override manifest
-│   │   ├── input.ts         # keyboard WASD/Arrow + virtual joystick
-│   │   ├── interaction.ts   # deteksi POI + visitedZones (localStorage)
+│   │   ├── engine.ts        # game loop, movement px, collision, ambient wander
+│   │   ├── map.ts           # WORLD CONFIG: koordinat 5 POI, objek, hewan,
+│   │   │                    #   pad, collider, spawn (dunia 1920×1071)
+│   │   ├── renderer.ts      # map.png + y-sort + walk-sheet + pill labels
+│   │   ├── sprites.ts       # loader manifest + sheet slicer + fallback prosedural
+│   │   ├── input.ts         # keyboard WASD/Arrow/E + virtual joystick + tap
+│   │   ├── interaction.ts   # deteksi POI radius + visitedZones (localStorage)
 │   │   └── audio.ts         # BGM/SFX prosedural + override file audio
 │   ├── ui/
-│   │   ├── hud.ts           # nama mempelai, progress, badge ucapan, ikon SVG
-│   │   ├── modals.ts        # Invitation, Profil, Gift (QRIS), RSVP & wishes
+│   │   ├── hud.ts           # nama mempelai, progress, badge ucapan, tombol SVG
+│   │   ├── modals.ts        # 5 modal POI + galeri lightbox + share link + QRIS
 │   │   └── toast.ts         # notifikasi kecil
-│   ├── styles/main.css      # tema pixel/retro-modern
-│   └── main.ts              # bootstrap
+│   ├── styles/main.css      # tema hangat pixel-art, HUD, overlay
+│   └── main.ts              # bootstrap: cover → char select → welcome → game
 └── dist/                    # hasil `npm run build` (hasil generate, jangan edit)
 ```
 
 ## ⚙️ Kustomisasi
 
-Semua konten ada di **`src/config/wedding.ts`**:
+Semua konten di **`src/config/wedding.ts`**:
 
 - Nama mempelai, tanggal & countdown → `couple`, `date`
 - Acara, alamat, link peta → `events[]`
@@ -94,18 +102,34 @@ Semua konten ada di **`src/config/wedding.ts`**:
 - Sosmed (`@bot.hunting`) → `social`
 - Cerita, keluarga, galeri → `story`, `gallery`
 
-Data yang masih perlu diisi manual ditandai `// TODO:` di file tersebut
+Data yang masih perlu dicek/diisi ditandai `// TODO:` di file tersebut
 (nama orang tua, jam pasti acara, verifikasi nomor WA & handle sosmed,
 gambar QRIS resmi).
 
-Layout desa & zona POI → `src/game/map.ts` (`pois`, `objects`).
+Layout dunia & POI → `src/game/map.ts` (koordinat px dunia 1920×1071).
 
 ## 🎮 Cara Bermain
 
-1. Buka undangan → klik **Buka Undangan**
-2. Gerakkan avatar dengan **WASD/Arrow** (PC) atau **joystick** (HP)
-3. Dekati marker berwarna dan tekan **E** / tap layar untuk membuka konten
-4. Kunjungi semua 4 tempat untuk menyelesaikan eksplorasi 🎉
+1. Buka undangan (`?to=Nama+Tamu` untuk sapaan personal) → **Buka Undangan**
+2. Pilih karaktermu (Pria/Wanita) → **Start Exploring**
+3. Gerakkan avatar dengan **WASD/Arrow** (PC) atau **joystick** (HP)
+4. Dekati objek bercincin & tekan **E** / tap pill label untuk membuka konten
+5. Kunjungi kelima tempat untuk menyelesaikan eksplorasi 🎉
+
+## 🖼️ Mengganti Aset
+
+Semua gambar game dimuat via **`public/assets/sprites/manifest.json`**:
+
+| Bagian | Isi | Format |
+|---|---|---|
+| `props` | 6 objek dunia | PNG transparan, anchor kaki `translate(-50%,-88%)` |
+| `walk` | sheet karakter Pria/Wanita | 324×600, frame 108×200; baris arah (0=muka,1=samping,2=belakang), kolom frame jalan; kolom tengah = idle |
+| `animals` | 4 hewan ambient | PNG transparan single-frame |
+| `img/reference-map.png` | latar dunia | fixed path (bukan manifest) |
+
+Sprite prosedural tetap ada sebagai **fallback otomatis** bila file PNG
+gagal dimuat — tidak ada error 404. Detail slot: `public/assets/sprites/README.txt`
+dan `public/assets/README.md`.
 
 ## 📄 License
 

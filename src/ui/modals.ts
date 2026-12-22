@@ -6,7 +6,7 @@
 import { wedding } from '../config/wedding';
 import { showToast } from './toast';
 
-export type ModalKind = 'invitation' | 'profile' | 'gift' | 'rsvp';
+export type ModalKind = 'invitation' | 'profile' | 'gift' | 'rsvp' | 'wishes';
 
 interface Wish {
   name: string;
@@ -96,6 +96,7 @@ export class Modals {
     if (kind === 'invitation') html = this.shell('Undangan & Acara', this.invitationHtml());
     else if (kind === 'profile') html = this.shell('Profil & Cerita', this.profileHtml());
     else if (kind === 'gift') html = this.shell('Amplop Digital', this.giftHtml());
+    else if (kind === 'wishes') html = this.shell('Send Wishes', this.wishesOnlyHtml(), 'modal-wide');
     else html = this.shell('RSVP & Ucapan', this.rsvpHtml(), 'modal-wide');
 
     this.root.innerHTML = html;
@@ -274,6 +275,15 @@ export class Modals {
       <div class="wishes-feed" id="wishes-feed">${this.wishesFeedHtml()}</div>`;
   }
 
+  // POI "Send Wishes" (mailbox) — hanya feed ucapan + ajakan ke form RSVP
+  private wishesOnlyHtml(): string {
+    return `
+      <p class="wishes-cta-sub">Kirimkan doa & ucapan terbaik untuk ${escapeHtml(wedding.couple.display)}.</p>
+      <button type="button" class="btn btn-primary btn-block" id="btn-go-rsvp">Tulis Ucapan / RSVP</button>
+      <h4 class="section-title">Ucapan dari Tamu (${getWishes().length})</h4>
+      <div class="wishes-feed" id="wishes-feed">${this.wishesFeedHtml()}</div>`;
+  }
+
   private wishesFeedHtml(): string {
     const wishes = getWishes();
     if (wishes.length === 0) {
@@ -363,6 +373,8 @@ export class Modals {
           window.open(wedding.gift.qrisImage, '_blank', 'noopener');
         });
       }
+    } else if (kind === 'wishes') {
+      this.root.querySelector('#btn-go-rsvp')?.addEventListener('click', () => this.open('rsvp'));
     } else if (kind === 'rsvp') {
       // pill kehadiran Hadir / Berhalangan
       const attendVal = this.root.querySelector<HTMLInputElement>('#attendance-val')!;

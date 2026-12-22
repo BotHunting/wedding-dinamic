@@ -22,7 +22,7 @@ export class Interaction {
     let best: Poi | null = null;
     let bestD = Infinity;
     for (const p of pois) {
-      const d = Math.hypot(px - (p.gx + 0.5), py - (p.gy + 0.5));
+      const d = Math.hypot(px - p.x, py - p.y);
       if (d <= p.radius && d < bestD) {
         best = p;
         bestD = d;

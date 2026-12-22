@@ -61,3 +61,15 @@ Contoh entry manifest:
 - `featured-members-*.svg`, `member-*.svg`, `gallery/*.svg` — ilustrasi
   pixel-art yang digenerate `gen-images.mjs`. Ganti dengan foto asli
   (`.jpg`) lalu update path di `src/config/wedding.ts`.
+
+## Mode Image-World (default sekarang)
+
+Game dirender dari aset gambar nyata (bukan tile prosedural):
+- `img/reference-map.png` - latar dunia `map.png` referensi (1920x1071)
+- `props/*.png` - 6 objek POI/dekor (anchor kaki `translate(-50%,-88%)`)
+- `sprites/anim_*.png` - hewan ambient (chicken x2, duck, goat, bird x2)
+- `sprites/walk_male.png` / `walk_female.png` - sheet 324x600, frame 108x200,
+  baris arah (0=muka,1=samping,2=belakang) x kolom frame jalan; kolom tengah=idle.
+
+Semua dimuat via `sprites/manifest.json` (version 2). Mengganti file dengan
+aspek yang sama tidak perlu ubah kode. Detail: `sprites/README.txt`.

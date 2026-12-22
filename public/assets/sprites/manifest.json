@@ -1,7 +1,24 @@
 {
-  "version": 1,
-  "_comment": "Slot sprite opsional — KOSONG secara default agar tidak ada request 404. Kalau mau pakai PNG sendiri: taruh file di folder ini, lalu tambahkan entry di 'characters'/'animals'/'deco' sesuai format di README.txt. File yang tidak ada di manifest tidak akan pernah di-request.",
+  "version": 2,
+  "_comment": "Aset game-isometric-village hasil unduhan referensi. src = path relatif terhadap public/assets/. Loader fallback aman: file yang gagal load tidak pernah memicu error console.",
+  "animals": {
+    "chicken": { "src": "sprites/anim_chicken.png", "scale": 1 },
+    "duck": { "src": "sprites/anim_duck.png", "scale": 1 },
+    "goat": { "src": "sprites/anim_goat.png", "scale": 1 },
+    "bird": { "src": "sprites/anim_bird.png", "scale": 1 }
+  },
+  "props": {
+    "mailbox": { "src": "props/mailbox.png", "scale": 1 },
+    "guestbook": { "src": "props/guestbook.png", "scale": 1 },
+    "board": { "src": "props/board.png", "scale": 1 },
+    "giftpile": { "src": "props/giftpile.png", "scale": 1 },
+    "couple": { "src": "props/couple.png", "scale": 1 },
+    "pelaminan": { "src": "props/pelaminan.png", "scale": 1 }
+  },
+  "walk": {
+    "male": { "src": "sprites/walk_male.png", "frameW": 108, "frameH": 200 },
+    "female": { "src": "sprites/walk_female.png", "frameW": 108, "frameH": 200 }
+  },
   "characters": {},
-  "animals": {},
   "deco": {}
 }

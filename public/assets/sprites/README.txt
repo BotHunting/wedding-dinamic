@@ -1,14 +1,22 @@
-SLOT SPRITE PIXEL-ART (OPSIONAL)
-=================================
-Taruh file PNG sesuai manifest.json di folder ini, lalu refresh.
-Jika file belum ada, game otomatis memakai sprite prosedural
-(yang digambar via kode di src/game/sprites.ts) — TANPA error 404,
-karena manifest hanya memuat entry untuk file yang benar-benar ada.
+SLOT ASET GAME — "Isometric Village" (hasildownload referensi our-wedding.link)
+=============================================================================
 
-Format karakter (sheet):
-- Grid: 3 kolom (down, up, side) x 2 baris (walk0, walk1)
-- frameW/frameH = ukuran 1 frame dalam pixel (default 16x24)
-- scale = pengali ukuran akhir (default 3 -> 48x72 px)
-- Arah "side" dipakai untuk kiri & kanan (kiri otomatis di-flip)
+Struktur:
+  sprites/   karakter walk_* (sheet 3x3) + hewan anim_*.png
+  props/     objek dunia obj_* (pelaminan, meja RSVP, papan info,
+             kado, kotak surat, pasangan pengantin)
+  img/       reference-map.png (latar dunia 1920x1071) + galeri SVG
+  audio/     bgm.mp3 opsional (manifest.json -> "bgm": "bgm.mp3")
+  sprites/manifest.json = SATU-SATUNYA loader; semua entry di
+  manifest dimuat, sisanya tidak pernah di-request (0 error 404).
 
-Hewan & dekorasi: 1 gambar per file, scale = pengali ukuran.
+Detail teknis:
+- props/*.png : single sprite transparan, anchor translate(-50%,-88%)
+  (titik "kaki" objek). Ganti file dengan ukuran/aspek sama.
+- sprites/anim_*.png : single sprite hewan, dianimasikan via CSS-like
+  bob/hop di renderer.
+- sprites/walk_male.png & walk_female.png : spritesheet 324x600,
+  frame 108x200, grid 3 kolom (frame jalan) x 3 baris arah
+  (0=muka/depan, 1=samping, 2=belakang). Kolom tengah = idle.
+- img/reference-map.png : peta baked 1672x941, dirender stretch ke
+  dunia 1920x1071 (sama seperti referensi).

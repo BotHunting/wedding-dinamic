@@ -184,6 +184,21 @@ function drawChicken(): HTMLCanvasElement {
   return c;
 }
 
+function drawBird(): HTMLCanvasElement {
+  // burung kecil cokelat-putih
+  const [c, ctx] = makeCanvas(16, 12);
+  px(ctx, 4, 5, 7, 5, '#8a5a3b'); // badan cokelat
+  px(ctx, 9, 4, 5, 4, '#a9744f'); // kepala
+  px(ctx, 13, 5, 3, 1, '#e8c454'); // paruh kuning
+  px(ctx, 10, 3, 1, 1, '#fff'); // bintik putih
+  px(ctx, 10, 5, 1, 1, '#222'); // mata
+  px(ctx, 3, 9, 2, 2, '#5c3a24'); // kaki
+  px(ctx, 8, 9, 2, 2, '#5c3a24');
+  px(ctx, 1, 4, 4, 2, '#6b4226'); // ekor
+  px(ctx, 12, 2, 2, 1, '#6b4226'); // jambul
+  return c;
+}
+
 // ---------- OBJEK DUNIA (digambar per-tile di renderer) ----------
 
 // Pohon (dirender sebagai sprite 32x40 di tile)
@@ -244,10 +259,17 @@ interface ImgEntry {
   src: string;
   scale: number;
 }
+interface WalkEntry {
+  src: string;
+  frameW: number;
+  frameH: number;
+}
 interface SpriteManifest {
   characters?: Record<string, CharEntry>;
   animals?: Record<string, ImgEntry>;
   deco?: Record<string, ImgEntry>;
+  props?: Record<string, ImgEntry>;
+  walk?: Record<string, WalkEntry>;
 }
 
 // ============================================================
@@ -262,7 +284,7 @@ export class Sprites {
   // Panggil sekali saat boot. Gagal fetch/gambar -> fallback prosedural.
   async init() {
     try {
-      const res = await fetch('assets/sprites/manifest.json');
+      const res = await fetch('assets/sprites/manifest.json?v=2');
       if (!res.ok) return;
       this.manifest = (await res.json()) as SpriteManifest;
       const entries: { key: string; src: string }[] = [];
@@ -273,6 +295,8 @@ export class Sprites {
       push('char', this.manifest.characters);
       push('animal', this.manifest.animals);
       push('deco', this.manifest.deco);
+      push('prop', this.manifest.props);
+      push('walk', this.manifest.walk);
       await Promise.all(
         entries.map(
           ({ key, src }) =>
@@ -283,7 +307,7 @@ export class Sprites {
                 resolve();
               };
               img.onerror = () => resolve(); // fallback prosedural, tanpa error
-              img.src = `assets/sprites/${src}`;
+              img.src = `assets/${src}`;
             }),
         ),
       );
@@ -337,7 +361,37 @@ export class Sprites {
     return s;
   }
 
-  animal(name: 'goat' | 'cat' | 'chicken' | 'duck'): HTMLCanvasElement {
+  // Akses langsung ke HTMLImageElement hasil override (untuk renderer image-mode)
+  image(key: string): HTMLImageElement | null {
+    return this.images.get(key) ?? null;
+  }
+
+  // Frame spritesheet walk_*: baris = arah (0=down,1=side,2=up), kolom = frame jalan
+  private static DIR_ROW: Record<Dir, number> = { down: 0, side: 1, up: 2 };
+  walkFrame(gender: 'male' | 'female', dir: Dir, frame: number): HTMLCanvasElement | null {
+    const key = `walk:${gender}`;
+    const img = this.images.get(key);
+    const entry = this.manifest?.walk?.[gender];
+    if (!img || !entry) return null;
+    const cacheKey = `walkf:${gender}:${dir}:${frame}`;
+    const hit = this.cache.get(cacheKey);
+    if (hit) return hit;
+    const row = Sprites.DIR_ROW[dir];
+    const [c, ctx] = makeCanvas(entry.frameW, entry.frameH);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(
+      img,
+      frame * entry.frameW,
+      row * entry.frameH,
+      entry.frameW,
+      entry.frameH,
+      0, 0, entry.frameW, entry.frameH,
+    );
+    this.cache.set(cacheKey, c);
+    return c;
+  }
+
+  animal(name: 'goat' | 'cat' | 'chicken' | 'duck' | 'bird'): HTMLCanvasElement {
     const key = `animal:${name}`;
     let s = this.cache.get(key);
     if (s) return s;
@@ -349,7 +403,9 @@ export class Sprites {
           ? drawCat()
           : name === 'duck'
             ? drawDuck()
-            : drawChicken());
+            : name === 'bird'
+              ? drawBird()
+              : drawChicken());
     this.cache.set(key, s);
     return s;
   }

@@ -1,219 +1,124 @@
 // ============================================================
-//  Data tilemap isometrik + objek dunia + zona POI
-//  Blueprint "Isometric Village": courtyard pasir + pulau rumput,
-//  stone path diagonal, 4 zona POI di sudut, foreground joglo.
+//  World config "Isometric Village" — koordinat PIXEL hasil
+//  reverse-engineer dari referensi our-wedding.link (iso-world
+//  1920x1071). map.png digambar cover-fit; objek PNG di-anchor
+//  translate(-50%,-88%) seperti aslinya.
 // ============================================================
 
-export const TILE_W = 64;
-export const TILE_H = 32;
-export const MAP_W = 16;
-export const MAP_H = 16;
+export const WORLD_W = 1920;
+export const WORLD_H = 1071;
 
-export type TileType = 'sand' | 'grass' | 'stone' | 'water';
+export type ModalKind = 'invitation' | 'profile' | 'gift' | 'rsvp' | 'wishes';
 
+// ---------- POI (5 tempat, label persis referensi) ----------
 export interface Poi {
   id: string;
   label: string;
-  gx: number;
-  gy: number;
-  radius: number;
-  modal: 'invitation' | 'profile' | 'gift' | 'rsvp';
+  x: number; // anchor dunia (titik kaki/objek)
+  y: number;
+  radius: number; // radius interaksi (px dunia)
+  modal: ModalKind;
+  objH: number; // tinggi gambar objek (untuk posisi pill)
 }
 
-export type WorldKind =
-  | 'joglo'
-  | 'house'
-  | 'javanese-house'
-  | 'banana'
-  | 'gate'
-  | 'board' // papan bingkai bunga (Profil)
-  | 'giftpile' // tumpukan kado (Gift)
-  | 'guestbook' // meja buku tamu kebaya (RSVP)
-  | 'pelaminan' // pendopo pelaminan (Invitation)
-  | 'fence' // pagar kayu rustic
-  | 'roof' // potongan atap joglo foreground
-  | 'tree' | 'flower' | 'lamp' | 'bush' | 'animal' | 'pond';
-
-export interface WorldObject {
-  id: string;
-  kind: WorldKind;
-  gx: number;
-  gy: number;
-  w?: number;
-  h?: number;
-  animal?: 'goat' | 'cat' | 'chicken' | 'duck';
-  blocks?: boolean;
-  anchorDx?: number;
-  anchorDy?: number;
-}
-
-// ---------- TILEMAP ----------
-// 's' sand (courtyard), 'g' grass island, '.' stepping stone, '~' water
-// Zona: TL=RSVP, TR=Invitation, ML=Profil, BL=Gift, BR=foreground joglo
-const RAW = [
-  'gggggg..ssgggggg', // gy0  TL grass | path start | TR grass
-  'gggggg..ssgggggg', // gy1
-  'ggggggs..sgggggg', // gy2
-  'g..ggg..ssggg~~g', // gy3  stones RSVP-front + diagonal + kolam TR
-  'ggggggs..sgg..gggg', // gy4  stones invitation-front
-  'ssssssssssssssss', // gy5  courtyard penuh
-  'ggggg....sssssss', // gy6  ML grass | cabang path ke barat
-  'ggggg....sssssss', // gy7
-  'ggggg..sssssssss', // gy8
-  'gg..gsssssssssss', // gy9  stones di depan papan Profil
-  'gggggsssssssssss', // gy10
-  'ggggggssssssgggg', // gy11 BL grass | sand | BR grass
-  'ggg..gssssssgggg', // gy12 stones di depan Gift
-  'ggggggssssssgggg', // gy13
-  'ggggggssssssgggg', // gy14
-  'ggggggssssssgggg', // gy15
-];
-
-export function tileAt(gx: number, gy: number): TileType {
-  if (gx < 0 || gy < 0 || gx >= MAP_W || gy >= MAP_H) return 'sand';
-  const ch = RAW[gy][gx];
-  if (ch === 'g') return 'grass';
-  if (ch === '.') return 'stone';
-  if (ch === '~') return 'water';
-  return 'sand';
-}
-
-// ---------- OBJEK DUNIA ----------
-export const objects: WorldObject[] = [
-  // === ZONA RSVP (kiri atas): meja buku tamu + pagar + NPC resepsionis ===
-  // (meja = specialObjects 'rsvp-table')
-  { id: 'fence-r1', kind: 'fence', gx: 5, gy: 1, blocks: true },
-  { id: 'fence-r2', kind: 'fence', gx: 5, gy: 2, blocks: true },
-  { id: 'fence-r3', kind: 'fence', gx: 5, gy: 3, blocks: true },
-  { id: 'fence-r4', kind: 'fence', gx: 5, gy: 4 },
-
-  // === ZONA INVITATION (kanan atas): pelaminan + pasangan NPC ===
-  { id: 'pelaminan', kind: 'pelaminan', gx: 12, gy: 2, blocks: true },
-  { id: 'tree-tr1', kind: 'tree', gx: 15, gy: 0, blocks: true },
-  { id: 'tree-tr2', kind: 'tree', gx: 10, gy: 0, blocks: true },
-
-  // === ZONA PROFIL (kiri tengah): papan + kambing + pohon ===
-  // (papan = specialObjects 'profile-board')
-  { id: 'goat', kind: 'animal', animal: 'goat', gx: 3, gy: 10 },
-  { id: 'tree-ml1', kind: 'tree', gx: 0, gy: 6, blocks: true },
-  { id: 'tree-ml2', kind: 'tree', gx: 4, gy: 10, blocks: true },
-  { id: 'banana1', kind: 'banana', gx: 1, gy: 6, blocks: true },
-  { id: 'banana2', kind: 'banana', gx: 1, gy: 10, blocks: true },
-
-  // === ZONA GIFT (kiri bawah): kado + ayam + bunga ===
-  // (tumpukan kado = specialObjects 'gift-pile')
-  { id: 'chicken', kind: 'animal', animal: 'chicken', gx: 5, gy: 12 },
-  { id: 'tree-bl1', kind: 'tree', gx: 0, gy: 11, blocks: true },
-  { id: 'tree-bl2', kind: 'tree', gx: 5, gy: 15, blocks: true },
-  { id: 'fl-g1', kind: 'flower', gx: 4, gy: 14 },
-  { id: 'fl-g2', kind: 'flower', gx: 1, gy: 12 },
-  { id: 'fl-g3', kind: 'flower', gx: 4, gy: 11 },
-
-  // === TENGAH: lampu & dekorasi courtyard ===
-  { id: 'lamp-c1', kind: 'lamp', gx: 9, gy: 6 },
-  { id: 'lamp-c2', kind: 'lamp', gx: 9, gy: 8 },
-  { id: 'bush-c1', kind: 'bush', gx: 10, gy: 7 },
-  { id: 'bush-c2', kind: 'bush', gx: 6, gy: 9 },
-  { id: 'fl-c1', kind: 'flower', gx: 11, gy: 9 },
-  { id: 'fl-c2', kind: 'flower', gx: 6, gy: 5 },
-
-  // === KANAN BAWAH: foreground framing atap joglo + pagar ===
-  { id: 'roof-joglo', kind: 'roof', gx: 13, gy: 14, w: 3, h: 2, blocks: true, anchorDx: 2, anchorDy: 1.5 },
-  { id: 'fence-f1', kind: 'fence', gx: 10, gy: 15 },
-  { id: 'fence-f2', kind: 'fence', gx: 11, gy: 15 },
-
-  // === hewan & satwa liar ===
-  { id: 'cat', kind: 'animal', animal: 'cat', gx: 4, gy: 1 },
-  { id: 'duck', kind: 'animal', animal: 'duck', gx: 13, gy: 4 },
-];
-
-// POI visual khusus (bukan sprite deco)
-export const specialObjects: WorldObject[] = [
-  { id: 'rsvp-table', kind: 'guestbook', gx: 2, gy: 2, blocks: true },
-  { id: 'profile-board', kind: 'board', gx: 1, gy: 8, blocks: true },
-  { id: 'gift-pile', kind: 'giftpile', gx: 2, gy: 13, blocks: true },
-];
-
-// ---------- ZONA POI ----------
 export const pois: Poi[] = [
-  {
-    id: 'rsvp',
-    label: 'RSVP & Ucapan',
-    gx: 2,
-    gy: 3,
-    radius: 1.6,
-    modal: 'rsvp',
-  },
-  {
-    id: 'profile',
-    label: 'Profil & Cerita',
-    gx: 2,
-    gy: 8,
-    radius: 1.6,
-    modal: 'profile',
-  },
-  {
-    id: 'gift',
-    label: 'Amplop Digital',
-    gx: 2,
-    gy: 12,
-    radius: 1.6,
-    modal: 'gift',
-  },
-  {
-    id: 'invitation',
-    label: 'Undangan & Acara',
-    gx: 11,
-    gy: 4,
-    radius: 1.7,
-    modal: 'invitation',
-  },
+  { id: 'wishes', label: 'Send Wishes', x: 556.91, y: 482.33, radius: 62, modal: 'wishes', objH: 130 },
+  { id: 'rsvp', label: 'RSVP', x: 1056.21, y: 300.12, radius: 85, modal: 'rsvp', objH: 185 },
+  { id: 'profile', label: 'Profil & Cerita', x: 960.19, y: 535.92, radius: 90, modal: 'profile', objH: 192 },
+  { id: 'gift', label: 'Gift', x: 998.6, y: 836.04, radius: 80, modal: 'gift', objH: 156 },
+  { id: 'invitation', label: 'Invitation', x: 1363.47, y: 353.71, radius: 88, modal: 'invitation', objH: 176 },
 ];
 
-// ---------- SPAWN ----------
-export const SPAWN = { gx: 8, gy: 8 };
-
-// ---------- NPC (warga desa) ----------
-export interface Npc {
+// ---------- OBJEK PNG (iso-obj) ----------
+export interface WorldObj {
   id: string;
-  palette: 'groom' | 'bride' | 'kebaya' | 'guest1' | 'guest2' | 'guest3';
-  gx: number;
-  gy: number;
-  tx: number;
-  ty: number;
-  speed: number;
-  wait: number;
+  src: string; // key di sprites.props
+  x: number;
+  y: number;
+  w: number; // lebar gambar (px dunia)
+  poi?: string; // id POI terkait (untuk efek near)
+  solid?: boolean;
 }
 
-export const npcs: Npc[] = [
-  // pasangan pengantin di zona Invitation (idle, berpegangan tangan)
-  { id: 'npc-groom', palette: 'groom', gx: 11, gy: 3, tx: 11, ty: 3, speed: 0, wait: 9999 },
-  { id: 'npc-bride', palette: 'bride', gx: 12, gy: 3, tx: 12, ty: 3, speed: 0, wait: 9999 },
-  // resepsionis kebaya di belakang meja RSVP
-  { id: 'npc-kebaya', palette: 'kebaya', gx: 2, gy: 1, tx: 2, ty: 1, speed: 0, wait: 9999 },
-  // warga yang berjalan-jalan di courtyard
-  { id: 'npc-g1', palette: 'guest1', gx: 7, gy: 6, tx: 7, ty: 6, speed: 0.9, wait: 2 },
-  { id: 'npc-g2', palette: 'guest2', gx: 10, gy: 8, tx: 10, ty: 8, speed: 1.0, wait: 3.5 },
+export const objects: WorldObj[] = [
+  { id: 'mailbox', src: 'mailbox', x: 556.91, y: 482.33, w: 66.83, poi: 'wishes', solid: true },
+  { id: 'rsvp-desk', src: 'guestbook', x: 1056.21, y: 300.12, w: 117.72, poi: 'rsvp', solid: true },
+  { id: 'info', src: 'board', x: 960.19, y: 535.92, w: 145.95, poi: 'profile', solid: true },
+  { id: 'gift', src: 'giftpile', x: 998.6, y: 836.04, w: 121.56, poi: 'gift', solid: true },
+  { id: 'couple', src: 'couple', x: 1363.47, y: 353.71, w: 125.98, poi: 'invitation', solid: true },
+  // dekor besar tanpa POI
+  { id: 'pelaminan', src: 'pelaminan', x: 1478.69, y: 342.99, w: 374.47, solid: true },
 ];
 
-// ---------- HELPERS ----------
-
-const blockedCache = new Set<string>();
-export function isBlocked(gx: number, gy: number): boolean {
-  if (gx < 0 || gy < 0 || gx >= MAP_W || gy >= MAP_H) return true;
-  const key = `${gx},${gy}`;
-  if (blockedCache.size === 0) {
-    for (const o of [...objects, ...specialObjects]) {
-      if (!o.blocks) continue;
-      const w = o.w ?? 1;
-      const h = o.h ?? 1;
-      for (let dx = 0; dx < w; dx++)
-        for (let dy = 0; dy < h; dy++) blockedCache.add(`${o.gx + dx},${o.gy + dy}`);
-    }
-  }
-  return blockedCache.has(key);
+// tinggi gambar = w * imgH/imgW (aspek PNG asli)
+export const OBJ_ASPECT: Record<string, number> = {
+  mailbox: 420 / 216,
+  guestbook: 460 / 292,
+  board: 420 / 319,
+  giftpile: 420 / 327,
+  couple: 420 / 300,
+  pelaminan: 460 / 452,
+};
+export function objHeight(o: WorldObj): number {
+  return o.w * (OBJ_ASPECT[o.src] ?? 1.3);
 }
 
-export function gridToWorld(gx: number, gy: number): { x: number; y: number } {
-  return { x: gx + 0.5, y: gy + 0.5 };
+// ---------- HEWAN AMBIENT (iso-decor anim_*) ----------
+export interface Ambient {
+  id: string;
+  animal: 'chicken' | 'duck' | 'goat' | 'bird';
+  x: number;
+  y: number;
+  w: number;
+  roam: number; // radius jelajah (px)
+  speed: number;
+  phase: number;
 }
+
+export const ambient: Ambient[] = [
+  { id: 'chicken1', animal: 'chicken', x: 691.34, y: 621.67, w: 30.92, roam: 60, speed: 14, phase: 0 },
+  { id: 'chicken2', animal: 'chicken', x: 787.36, y: 664.54, w: 28.81, roam: 70, speed: 16, phase: 2.1 },
+  { id: 'duck', animal: 'duck', x: 192.04, y: 664.54, w: 31.69, roam: 50, speed: 10, phase: 4.2 },
+  { id: 'goat', animal: 'goat', x: 1267.45, y: 557.36, w: 83.15, roam: 90, speed: 12, phase: 1.3 },
+  { id: 'bird1', animal: 'bird', x: 576.11, y: 364.43, w: 17.67, roam: 80, speed: 22, phase: 0.7 },
+  { id: 'bird2', animal: 'bird', x: 1574.71, y: 407.3, w: 17.67, roam: 70, speed: 20, phase: 3.4 },
+];
+
+export const AMBIENT_ASPECT: Record<string, number> = {
+  chicken: 300 / 275,
+  duck: 300 / 236,
+  goat: 260 / 300,
+  bird: 260 / 300,
+};
+
+// ---------- PAD HIGHLIGHT (iso-pad di bawah tiap POI) ----------
+export interface Pad {
+  x: number;
+  y: number;
+  w: number; // ukuran pad persegi -> ellipse rx=w/2, ry=w/4
+  poi: string;
+}
+export const pads: Pad[] = [
+  { x: 556.91, y: 482.33, w: 68.52, poi: 'wishes' },
+  { x: 1056.21, y: 300.12, w: 120.7, poi: 'rsvp' },
+  { x: 960.19, y: 535.92, w: 149.64, poi: 'profile' },
+  { x: 998.6, y: 836.04, w: 124.64, poi: 'gift' },
+  { x: 1363.47, y: 353.71, w: 129.17, poi: 'invitation' },
+];
+
+// ---------- SPAWN & PLAYER ----------
+export const SPAWN = { x: 220.84, y: 471.61 };
+export const CHAR_H = 158.6; // tinggi karakter di layar (referensi)
+export const CHAR_W = 85.66;
+
+// ---------- COLLISION (lingkaran aproksimasi di sekitar objek solid) ----------
+export interface Collider {
+  x: number;
+  y: number;
+  r: number;
+}
+export const colliders: Collider[] = objects
+  .filter((o) => o.solid)
+  .map((o) => ({ x: o.x, y: o.y - objHeight(o) * 0.35, r: Math.max(30, o.w * 0.32) }));
+
+export const WORLD_MARGIN = 36; // batas jalan dari tepi dunia

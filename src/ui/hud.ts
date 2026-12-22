@@ -32,7 +32,7 @@ export class Hud {
       this.progressEl.textContent = 'Semua tempat sudah dikunjungi. Terima kasih!';
       this.progressEl.classList.add('done');
     } else {
-      this.progressEl.textContent = `${visited}/${total} tempat sudah dikunjungi`;
+      this.progressEl.textContent = `${visited}/${total} tempat ditemukan`;
     }
   }
 

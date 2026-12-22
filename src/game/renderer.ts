@@ -18,6 +18,7 @@ import {
   SPAWN,
   CHAR_H,
   CHAR_W,
+  stones,
 } from './map';
 
 export interface EntityState {
@@ -53,7 +54,10 @@ interface Drawable {
   draw: (ctx: CanvasRenderingContext2D) => void;
 }
 
-const ZOOM = 0.5; // viewport logis = css / ZOOM (dunia 1920px muat di desktop)
+// Skala adaptif: cover viewport (max rasio), di-clamp agar tetap nyaman.
+// Landscape desktop cenderung lebih lega, portrait HP zoom pas tanpa letterbox.
+const MIN_SCALE = 0.5;
+const MAX_SCALE = 0.72;
 const CHAR_FRAME_W = 108;
 const CHAR_FRAME_H = 200;
 const CHAR_SCALE = CHAR_H / CHAR_FRAME_H;
@@ -66,14 +70,49 @@ export class Renderer {
   camY = SPAWN.y;
   viewW = 0;
   viewH = 0;
-  readonly zoom = ZOOM;
+  cssW = 0;
+  cssH = 0;
+  private scale = MIN_SCALE;
+  get zoom() {
+    return this.scale;
+  }
   private mapImg: HTMLImageElement | null = null;
+  private meadowTufts: { x: number; y: number; s: number; c: string }[] = [];
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d')!;
     this.ctx.imageSmoothingEnabled = false;
+    this.buildMeadowTufts();
     void this.initAssets();
+  }
+
+  // Rumput liar di sekitar tepi dunia (full-bleed, anti potongan keras)
+  private buildMeadowTufts() {
+    let seed = 42;
+    const rnd = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    const EXT = 700;
+    for (let i = 0; i < 240; i++) {
+      // 75% di band bawah, 25% di band samping (kiri/kanan)
+      const side = rnd() >= 0.75;
+      const x = side
+        ? rnd() < 0.5
+          ? -340 + rnd() * 340
+          : WORLD_W + rnd() * 340
+        : -340 + rnd() * (WORLD_W + 680);
+      const y = side
+        ? WORLD_H * 0.35 + rnd() * (WORLD_H * 0.65 + EXT)
+        : WORLD_H + 6 + rnd() * (EXT - 12);
+      this.meadowTufts.push({
+        x,
+        y,
+        s: 0.6 + rnd() * 0.9,
+        c: rnd() < 0.16 ? '#fdf6d8' : rnd() < 0.5 ? '#79a83f' : '#5c8a2e',
+      });
+    }
   }
 
   private async initAssets() {
@@ -86,13 +125,20 @@ export class Renderer {
 
   resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.viewW = window.innerWidth / ZOOM;
-    this.viewH = window.innerHeight / ZOOM;
-    this.canvas.width = window.innerWidth * dpr;
-    this.canvas.height = window.innerHeight * dpr;
-    this.canvas.style.width = `${window.innerWidth}px`;
-    this.canvas.style.height = `${window.innerHeight}px`;
-    this.ctx.setTransform(dpr * ZOOM, 0, 0, dpr * ZOOM, 0, 0);
+    const cw = window.innerWidth;
+    const ch = window.innerHeight;
+    // cover: dunia selalu memenuhi viewport; clamp min/max untuk kenyamanan
+    const cover = Math.max(cw / WORLD_W, ch / WORLD_H);
+    this.scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, cover));
+    this.cssW = cw;
+    this.cssH = ch;
+    this.viewW = cw / this.scale;
+    this.viewH = ch / this.scale;
+    this.canvas.width = cw * dpr;
+    this.canvas.height = ch * dpr;
+    this.canvas.style.width = `${cw}px`;
+    this.canvas.style.height = `${ch}px`;
+    this.ctx.setTransform(dpr * this.scale, 0, 0, dpr * this.scale, 0, 0);
     this.ctx.imageSmoothingEnabled = false;
   }
 
@@ -106,12 +152,15 @@ export class Renderer {
   }
 
   updateCamera(tx: number, ty: number) {
-    let cx = tx;
-    let cy = ty;
-    if (this.viewW < WORLD_W) cx = Math.min(Math.max(cx, this.viewW / 2), WORLD_W - this.viewW / 2);
-    else cx = WORLD_W / 2;
-    if (this.viewH < WORLD_H) cy = Math.min(Math.max(cy, this.viewH / 2 - 30), WORLD_H - this.viewH / 2 + 60);
-    else cy = WORLD_H / 2;
+    // izinkan kamera menjelajah sedikit ke padang liar di tepi dunia
+    const MX = 120;
+    const MY = 160;
+    const loX = Math.min(this.viewW / 2 - MX, WORLD_W / 2);
+    const hiX = Math.max(WORLD_W - this.viewW / 2 + MX, WORLD_W / 2);
+    const loY = Math.min(this.viewH / 2 - MY, WORLD_H / 2);
+    const hiY = Math.max(WORLD_H - this.viewH / 2 + MY, WORLD_H / 2);
+    const cx = Math.min(Math.max(tx, loX), hiX);
+    const cy = Math.min(Math.max(ty, loY), hiY);
     this.camX += (cx - this.camX) * 0.1;
     this.camY += (cy - this.camY) * 0.1;
   }
@@ -123,12 +172,15 @@ export class Renderer {
     const ox = this.viewW / 2 - this.camX;
     const oy = this.viewH / 2 - this.camY;
 
-    // latar: langit + map.png cover dunia
+    // latar: langit + padang rumput di sekitar dunia (full-bleed)
     const sky = ctx.createLinearGradient(0, 0, 0, this.viewH);
     sky.addColorStop(0, '#bfe6f5');
-    sky.addColorStop(1, '#e4f4d8');
+    sky.addColorStop(0.55, '#dff0d0');
+    sky.addColorStop(1, '#a8cf62');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, this.viewW, this.viewH);
+
+    this.drawMeadow(ox, oy);
 
     if (this.mapImg) {
       ctx.save();
@@ -142,10 +194,128 @@ export class Renderer {
       ctx.fillRect(ox, oy, WORLD_W, WORLD_H);
     }
 
+    this.drawStones(ox, oy);
     this.drawPads(state, ox, oy);
     this.drawWorld(state, ox, oy);
     this.drawEntities(state, ox, oy);
     this.drawPoiLabels(state, ox, oy);
+    this.drawFrame(ox, oy);
+  }
+
+  // Padang rumput liar di luar batas map.png (bawah + samping)
+  private drawMeadow(ox: number, oy: number) {
+    const { ctx } = this;
+    const EXT = 700;
+    const bands: [number, number, number, number, number, number][] = [
+      // x0,y0,x1,y1 (world) + arah gradasi
+      [-400, WORLD_H, WORLD_W + 400, WORLD_H + EXT, 0, 1],
+      [-400, WORLD_H * 0.4, 0, WORLD_H + EXT, 0, 1],
+      [WORLD_W, WORLD_H * 0.4, WORLD_W + 400, WORLD_H + EXT, 0, 1],
+    ];
+    for (const [x0, y0, x1, y1] of bands) {
+      const sx = x0 + ox;
+      const sy = y0 + oy;
+      const sw = x1 - x0;
+      const sh = y1 - y0;
+      const g = ctx.createLinearGradient(sx, sy, sx, sy + sh);
+      g.addColorStop(0, '#8fbf4e');
+      g.addColorStop(0.5, '#7cab45');
+      g.addColorStop(1, '#679a38');
+      ctx.fillStyle = g;
+      ctx.fillRect(sx, sy, sw, sh);
+    }
+    // helai rumput + bunga liar
+    for (const t of this.meadowTufts) {
+      const tx = t.x + ox;
+      const ty = t.y + oy;
+      if (tx < -20 || tx > this.viewW + 20 || ty < -20 || ty > this.viewH + 20) continue;
+      ctx.strokeStyle = t.c;
+      ctx.lineWidth = 1.6 * t.s;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(tx - 3 * t.s, ty - 7 * t.s);
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(tx + 1 * t.s, ty - 9 * t.s);
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(tx + 4 * t.s, ty - 6 * t.s);
+      ctx.stroke();
+      if (t.c === '#fdf6d8') {
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(tx, ty - 10 * t.s, 2.2 * t.s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // Batu pijakan di atas pasir
+  private drawStones(ox: number, oy: number) {
+    const { ctx } = this;
+    for (const s of stones) {
+      const sx = s.x + ox;
+      const sy = s.y + oy;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(s.rot);
+      // celah/bayangan bawah
+      ctx.fillStyle = '#7e5c3e';
+      ctx.beginPath();
+      ctx.ellipse(1, 2.5, s.rx, s.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // badan batu
+      ctx.fillStyle = '#b3986a';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s.rx, s.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // highlight atas
+      ctx.fillStyle = '#d9c49a';
+      ctx.beginPath();
+      ctx.ellipse(-s.rx * 0.12, -s.ry * 0.3, s.rx * 0.72, s.ry * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // retakan tipis
+      ctx.strokeStyle = 'rgba(126,92,62,0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-s.rx * 0.4, -s.ry * 0.1);
+      ctx.lineTo(s.rx * 0.15, s.ry * 0.15);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Vignette + fade tepi map (transisi ke padang liar)
+  private drawFrame(ox: number, oy: number) {
+    const { ctx } = this;
+    const mx = ox;
+    const my = oy;
+    const mw = WORLD_W;
+    const mh = WORLD_H;
+    const FADE = 110;
+    // fade di keempat sisi map
+    const edges: [number, number, number, number, number, number, number][] = [
+      // x,y,w,h,gradX0,gradY0,gradX1,gradY1 -> dibuat manual di bawah
+    ];
+    void edges;
+    const mk = (x: number, y: number, w: number, h: number, x0: number, y0: number, x1: number, y1: number) => {
+      const g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, 'rgba(52, 74, 34, 0.20)');
+      g.addColorStop(1, 'rgba(52, 74, 34, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, w, h);
+    };
+    if (mx > -FADE) mk(mx - FADE, my, FADE, mh, mx, 0, mx - FADE, 0); // kiri
+    if (mx + mw < this.viewW + FADE) mk(mx + mw, my, FADE, mh, mx + mw, 0, mx + mw + FADE, 0); // kanan
+    mk(mx, my, mw, FADE, 0, my, 0, my - FADE); // atas
+    mk(mx, my + mh - FADE, mw, FADE, 0, my + mh, 0, my + mh + FADE); // bawah (di dalam map)
+    // vignette sudut
+    const vg = ctx.createRadialGradient(
+      this.viewW / 2, this.viewH * 0.45, Math.min(this.viewW, this.viewH) * 0.45,
+      this.viewW / 2, this.viewH * 0.5, Math.max(this.viewW, this.viewH) * 0.75,
+    );
+    vg.addColorStop(0, 'rgba(46,34,20,0)');
+    vg.addColorStop(1, 'rgba(46,34,20,0.18)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, this.viewW, this.viewH);
   }
 
   // ---------- PAD highlight di tanah ----------
@@ -154,14 +324,17 @@ export class Renderer {
     for (const pad of pads) {
       const poi = pois.find((p) => p.id === pad.poi);
       const near = state.nearestPoi?.id === pad.poi && !state.visited.has(pad.poi);
-      const pulse = near ? (Math.sin(state.time * 5) + 1) / 2 : 0;
+      const unvisited = !state.visited.has(pad.poi);
+      // glow halus konstan untuk POI belum dikunjungi, lebih kuat saat player dekat
+      const base = unvisited ? (near ? 0.5 : 0.16) : 0;
+      const pulse = near ? (Math.sin(state.time * 5) + 1) / 2 : (Math.sin(state.time * 1.8 + pad.x) + 1) / 2;
       const sx = pad.x + ox;
       const sy = pad.y + 8 + oy;
       const rx = pad.w / 2;
       const ry = pad.w / 4.4;
       const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, rx);
-      g.addColorStop(0, `rgba(255, 224, 130, ${0.34 + pulse * 0.25})`);
-      g.addColorStop(0.7, `rgba(255, 205, 90, ${0.16 + pulse * 0.15})`);
+      g.addColorStop(0, `rgba(255, 224, 130, ${base * (0.7 + pulse * 0.5)})`);
+      g.addColorStop(0.7, `rgba(255, 205, 90, ${base * 0.4})`);
       g.addColorStop(1, 'rgba(255, 205, 90, 0)');
       ctx.fillStyle = g;
       ctx.beginPath();
@@ -191,10 +364,16 @@ export class Renderer {
           const dh = h * s;
           const dx = o.x + ox - dw / 2;
           const dy = o.y + oy - dh * 0.88 + lift;
+          // contact shadow oval tepat di dasar objek (bukan blur yang melayang)
+          c.fillStyle = 'rgba(40, 30, 15, 0.22)';
+          c.beginPath();
+          c.ellipse(o.x + ox, o.y + oy + 4, o.w * 0.44, o.w * 0.15, 0, 0, Math.PI * 2);
+          c.fill();
           c.save();
-          c.shadowColor = isNear ? 'rgba(255, 220, 120, 0.85)' : 'rgba(0,0,0,0.32)';
-          c.shadowBlur = isNear ? 14 : 6;
-          c.shadowOffsetY = 4;
+          if (isNear) {
+            c.shadowColor = 'rgba(255, 220, 120, 0.85)';
+            c.shadowBlur = 14;
+          }
           c.imageSmoothingEnabled = true;
           c.drawImage(img, dx, dy, dw, dh);
           c.restore();
@@ -260,12 +439,28 @@ export class Renderer {
     ctx.ellipse(px, py + 4, CHAR_W * 0.42, CHAR_H * 0.09, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // cincin penanda karakter aktif (pulsasi halus)
+    const ringA = p.moving ? 0.55 : 0.75 + Math.sin(state.time * 3) * 0.2;
+    ctx.strokeStyle = `rgba(255, 246, 214, ${ringA})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(px, py + 5, CHAR_W * 0.46, CHAR_H * 0.12, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(160, 82, 122, ${ringA * 0.8})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(px, py + 5, CHAR_W * 0.52, CHAR_H * 0.145, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // idle bob halus saat tidak bergerak
+    const bob = p.moving ? 0 : Math.sin(state.time * 3.2) * 2.2;
+
     const frame = p.moving ? p.frame % 3 : 1; // idle = frame tengah
     const sheet = this.sprites.walkFrame(p.gender, p.dir, frame);
     const dw = CHAR_FRAME_W * CHAR_SCALE;
     const dh = CHAR_FRAME_H * CHAR_SCALE;
     const dx = px - dw / 2;
-    const dy = py - dh + 6;
+    const dy = py - dh + 6 + bob;
 
     if (sheet && p.flip) {
       ctx.save();
@@ -339,8 +534,8 @@ export class Renderer {
         ctx.fill();
         ctx.globalAlpha = 1;
       }
-      // pill di atas objek
-      const pillY = poi.y - poi.objH - 26 + oy;
+      // pill di atas objek (labelLift utk POI yang tertutup elemen tinggi)
+      const pillY = poi.y - poi.objH - 26 - (poi.labelLift ?? 0) + oy;
       this.drawPoiPill(ctx, poi.x + ox, pillY, poi.label, visited, isNear, state.time);
       void p;
     }
@@ -356,13 +551,15 @@ export class Renderer {
 
   private drawPoiPill(ctx: CanvasRenderingContext2D, x: number, y: number, label: string, visited: boolean, isNear: boolean, time: number) {
     const bob = Math.sin(time * 2.4 + x * 0.02) * 3;
-    const yy = y + bob;
     const scale = isNear ? 1.12 : 1;
+    const ph = 34;
+    // clamp ke tepi layar logis; top-min mengikuti tinggi top-hud (mobile 2 baris)
+    const topMin = this.cssW < 640 ? 118 : 74;
+    const yy = Math.min(Math.max(y + bob, topMin), this.viewH - ph * scale / 2 - 10);
 
-    ctx.font = '600 15px Montserrat, sans-serif';
+    ctx.font = '600 16px Montserrat, sans-serif';
     const tw = ctx.measureText(label).width;
-    const pw = tw + 40;
-    const ph = 32;
+    const pw = tw + 48;
     const cx = Math.min(Math.max(x, pw / 2 + 10), this.viewW - pw / 2 - 10);
 
     ctx.save();

@@ -99,7 +99,7 @@ export class Engine {
     for (const poi of pois) {
       const p = this.renderer.worldToScreen(poi.x, poi.y);
       // area pill (di atas objek) + ring di tanah
-      if (Math.abs(cx - p.x) < 110 && cy > p.y - poi.objH - 60 && cy < p.y + 40) return poi;
+      if (Math.abs(cx - p.x) < 120 && cy > p.y - poi.objH - (poi.labelLift ?? 0) - 70 && cy < p.y + 40) return poi;
     }
     return null;
   }

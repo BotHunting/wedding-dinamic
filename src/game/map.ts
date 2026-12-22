@@ -19,6 +19,7 @@ export interface Poi {
   radius: number; // radius interaksi (px dunia)
   modal: ModalKind;
   objH: number; // tinggi gambar objek (untuk posisi pill)
+  labelLift?: number; // angkat pill label ke atas (px dunia)
 }
 
 export const pois: Poi[] = [
@@ -26,7 +27,8 @@ export const pois: Poi[] = [
   { id: 'rsvp', label: 'RSVP', x: 1056.21, y: 300.12, radius: 85, modal: 'rsvp', objH: 185 },
   { id: 'profile', label: 'Profil & Cerita', x: 960.19, y: 535.92, radius: 90, modal: 'profile', objH: 192 },
   { id: 'gift', label: 'Gift', x: 998.6, y: 836.04, radius: 80, modal: 'gift', objH: 156 },
-  { id: 'invitation', label: 'Invitation', x: 1363.47, y: 353.71, radius: 88, modal: 'invitation', objH: 176 },
+  // labelLift: pill jangan menutupi tirai merah pelaminan di belakangnya
+  { id: 'invitation', label: 'Invitation', x: 1363.47, y: 353.71, radius: 88, modal: 'invitation', objH: 176, labelLift: 110 },
 ];
 
 // ---------- OBJEK PNG (iso-obj) ----------
@@ -38,10 +40,13 @@ export interface WorldObj {
   w: number; // lebar gambar (px dunia)
   poi?: string; // id POI terkait (untuk efek near)
   solid?: boolean;
+  colR?: number; // override radius collider
+  colDY?: number; // override offset vertikal collider (relatif ke y kaki)
 }
 
 export const objects: WorldObj[] = [
-  { id: 'mailbox', src: 'mailbox', x: 556.91, y: 482.33, w: 66.83, poi: 'wishes', solid: true },
+  // mailbox: collider sedikit lebih kecil & rapat ke dasar tiang agar tidak nyangkut
+  { id: 'mailbox', src: 'mailbox', x: 556.91, y: 482.33, w: 66.83, poi: 'wishes', solid: true, colR: 34, colDY: -60 },
   { id: 'rsvp-desk', src: 'guestbook', x: 1056.21, y: 300.12, w: 117.72, poi: 'rsvp', solid: true },
   { id: 'info', src: 'board', x: 960.19, y: 535.92, w: 145.95, poi: 'profile', solid: true },
   { id: 'gift', src: 'giftpile', x: 998.6, y: 836.04, w: 121.56, poi: 'gift', solid: true },
@@ -119,6 +124,57 @@ export interface Collider {
 }
 export const colliders: Collider[] = objects
   .filter((o) => o.solid)
-  .map((o) => ({ x: o.x, y: o.y - objHeight(o) * 0.35, r: Math.max(30, o.w * 0.32) }));
+  .map((o) => ({
+    x: o.x,
+    y: o.y + (o.colDY ?? -objHeight(o) * 0.35),
+    r: o.colR ?? Math.max(30, o.w * 0.32),
+  }));
 
 export const WORLD_MARGIN = 36; // batas jalan dari tepi dunia
+
+// ---------- STEPPING STONES (jalur batu pijakan di atas pasir) ----------
+export interface Stone {
+  x: number;
+  y: number;
+  rx: number;
+  ry: number;
+  rot: number;
+}
+
+// Jalinan waypoint -> sampel batu tiap ~85px dengan jitter deterministik
+function buildStones(waypoints: [number, number][]): Stone[] {
+  const out: Stone[] = [];
+  let seed = 7;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  for (let s = 0; s < waypoints.length - 1; s++) {
+    const [ax, ay] = waypoints[s];
+    const [bx, by] = waypoints[s + 1];
+    const len = Math.hypot(bx - ax, by - ay);
+    const n = Math.max(2, Math.round(len / 85));
+    const nx = -(by - ay) / len;
+    const ny = (bx - ax) / len;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const lat = (rnd() - 0.5) * 36;
+      const rx = 13 + rnd() * 5;
+      out.push({
+        x: ax + (bx - ax) * t + nx * lat,
+        y: ay + (by - ay) * t + ny * lat,
+        rx,
+        ry: rx * (0.42 + rnd() * 0.1),
+        rot: (rnd() - 0.5) * 0.5,
+      });
+    }
+  }
+  return out;
+}
+
+export const stones: Stone[] = [
+  // spawn -> Send Wishes -> Profil & Cerita -> Gift
+  ...buildStones([[SPAWN.x, SPAWN.y + 30], [420, 505], [512, 516]]),
+  ...buildStones([[600, 512], [780, 552], [892, 588]]),
+  ...buildStones([[1030, 600], [985, 700], [992, 782]]),
+];
